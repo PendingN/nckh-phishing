@@ -16,18 +16,20 @@ npm run demo
 
 Mở http://localhost:8080 (cần Node 20 trở lên). Trang liệt kê 8 kịch bản, mỗi kịch bản mở ở một tên miền `*.localhost` riêng. Với mỗi trang, **bấm vào ô nhập** để thấy cảnh báo, và nhìn dấu "!" hoặc "?" trên biểu tượng tiện ích. Bấm biểu tượng để xem lý do.
 
-Ảnh chụp kết quả thật nằm ở `docs/images/demo/`. Kết quả mong đợi: 6 kịch bản đầu cảnh báo (4 "nguy hiểm", 2 "đáng ngờ"), kịch bản thư giả lập hiện nhãn và chặn khi bấm, kịch bản cuối (blog đăng nhập bình thường) **không** cảnh báo.
+Ảnh chụp kết quả thật nằm ở `docs/images/demo/`. Kết quả mong đợi (v0.10): 7 kịch bản đầu cảnh báo (2 trang giả bị chặn trước khi tải, 4 "nguy hiểm", 1 "đáng ngờ"), kịch bản thư giả lập hiện nhãn và chặn khi bấm (và từ v0.10 có thêm banner "đáng ngờ" ngay khi mở vì là giao diện Gmail trên miền lạ), kịch bản cuối (blog đăng nhập bình thường) **không** cảnh báo.
 
 ## 3. Ba lớp bảo vệ
 
 1. **Trước khi tải trang.** Tên miền trong danh sách ChongLuaDao bị chặn ngay bằng `declarativeNetRequest` (14 luật cho 34.352 tên miền, chuyển sang trang cảnh báo của tiện ích). Ngoài ra, tên miền **nhái thương hiệu** (`vietcornbank.com.vn`, `vietcombank.vn-sc.top`, `m0mo.vn`, tên miền IDN giống chữ...) bị chặn khi bắt đầu điều hướng. Trang cảnh báo có nút "Quay lại nơi an toàn" và "Tôi hiểu rủi ro, vẫn truy cập" (cho phép miền đó đến hết phiên trình duyệt).
 2. **Khi thấy liên kết** (Gmail, Zalo web, Facebook, trang bất kỳ). Tiện ích giải các liên kết bọc (`google.com/url?q=`, `l.facebook.com/l.php?u=`, Outlook SafeLinks, Proofpoint...) để lấy **đích thật**, rồi kiểm tra đích bằng danh sách chặn, tên miền nhái và so chữ hiển thị với đích (chữ ghi `vietcombank.com.vn` nhưng link đi nơi khác là nguy hiểm). Link nguy hiểm được khoanh đỏ ngay khi hiện trên màn hình, rê chuột hiện nhãn kèm đích thật, bấm vào thì bị chặn bằng hộp thoại. Link rút gọn (bit.ly...) chỉ hiện "lưu ý" vì chưa biết đích.
-3. **Khi mở trang và bấm vào ô nhập.** Như các mục bên dưới.
+3. **Khi mở trang.** Từ v0.10 mô hình học máy chấm **mọi trang** (không chỉ trang có ô mật khẩu/OTP). Trang có ô nhạy cảm: cảnh báo khi bấm vào ô nhập. Trang không có ô nhạy cảm nhưng mô hình đánh giá là lừa đảo (trang thu email, mồi nhử, trang trung gian): cảnh báo ngay khi mở.
 
 ## 4. Các mức cảnh báo
 
 - **Nguy hiểm** (hộp thoại chặn): tự nhận một thương hiệu trong `brands.json` nhưng sai tên miền, nằm trong danh sách ChongLuaDao, hoặc script chứa token Telegram/webhook Discord/gửi tới IP trần.
-- **Đáng ngờ** (banner): từ 2 dấu hiệu hành vi mức vừa, mồi nhử ví crypto, hoặc mô hình học máy chấm cao kèm ít nhất một dấu hiệu hành vi.
+- **Nguy hiểm** cũng được bật khi mô hình học máy chấm từ 0,9991 trở lên (báo nhầm khoảng 0,01% trên PhreshPhish).
+- **Đáng ngờ** (banner): mô hình học máy chấm từ 0,9863 (báo nhầm khoảng 0,1% trên PhreshPhish), mồi nhử ví crypto, hoặc từ 2 dấu hiệu hành vi mức vừa khi mô hình cũng nghiêng về lừa đảo (≥ 0,5).
+- Mô hình không cảnh báo một mình trên 8.392 miền phổ biến (Chrome UX Report), trừ dịch vụ cho người dùng tự đăng nội dung (Google Forms/Sites, SharePoint...). Chi tiết và số liệu: [`bao-cao-nang-cap-v0.10.md`](bao-cao-nang-cap-v0.10.md).
 - Nút "Luôn tin tưởng" lưu miền vào danh sách trắng; quản lý ở trang Cài đặt của tiện ích.
 
 ## 5. Máy chủ tùy chọn
@@ -45,7 +47,7 @@ npm test
 ## 7. Điều cần biết trước khi dùng thật
 
 - `extension/brands.json` là bản khởi tạo 25 thương hiệu, cần đối chiếu miền chính chủ (việc T014).
-- Mô hình học máy huấn luyện trên PhreshPhish (xem [`dac-trung-hanh-vi.md`](dac-trung-hanh-vi.md)): chưa kiểm chứng trên trang Việt Nam, và không được dùng một mình để cảnh báo.
+- Mô hình học máy huấn luyện trên PhreshPhish (xem [`bao-cao-nang-cap-v0.10.md`](bao-cao-nang-cap-v0.10.md)): chưa kiểm chứng trên trang Việt Nam. Từ v0.10 mô hình được cảnh báo một mình, nên báo nhầm trên trang Việt Nam và trang trên nền tảng miễn phí (vercel.app, github.io, blogspot...) cần được theo dõi.
 - Bản sao danh sách ChongLuaDao trên GitHub (`elliotwutingfeng/ChongLuaDao-Phishing-Blocklist`) cho thấy nội dung **giống hệt nhau** ở 4 phiên bản mình kiểm tra từ 8/2025 đến 10/2026, nên có thể không được làm mới thật. Với bảo vệ thật cần nguồn danh sách cập nhật hằng ngày.
 - Chưa thử trên Gmail/Zalo web thật (cần đăng nhập): việc giải link bọc kiểm thử bằng trang giả lập và đơn vị test; định dạng link bọc của Zalo chưa xác minh. Chưa giải link rút gọn.
 - Tên miền nhái chỉ bắt khoảng 1 đến 2% tên miền phishing (đa số không chứa tên thương hiệu); danh sách chặn mới là lớp chính trước khi tải.

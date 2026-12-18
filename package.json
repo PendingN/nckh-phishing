@@ -1,6 +1,6 @@
 {
   "name": "nckh-phishing",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "private": true,
   "description": "Tiện ích Chrome cảnh báo trang đăng nhập giả mạo (ngân hàng, ví điện tử, dịch vụ công Việt Nam)",
   "type": "module",

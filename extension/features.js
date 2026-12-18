@@ -29,6 +29,38 @@
   const laNgoai = (u, host) => /^(https?:)?\/\//i.test(u) && hostCua(u, "https://" + host) !== host;
   const laIp = (h) => !!h && (/^\d{1,3}(\.\d{1,3}){3}$/.test(h) || h.includes(":"));
 
+
+  // Nền tảng lưu trữ/dựng web miễn phí: ai cũng tạo được tên miền con, kẻ lừa đảo dùng rất nhiều (2024–2026).
+  // Với các nền tảng này, "miền đăng ký" tính tới tên miền con của người dùng (giống Public Suffix List phần private).
+  const NEN_TANG_MIEN_PHI = /(^|\.)(weebly\.com|weeblysite\.com|wixsite\.com|wix\.com|webflow\.io|github\.io|gitlab\.io|pages\.dev|workers\.dev|netlify\.app|vercel\.app|firebaseapp\.com|web\.app|glitch\.me|herokuapp\.com|r2\.dev|blogspot\.com|godaddysites\.com|square\.site|squarespace\.com|azurewebsites\.net|onrender\.com|replit\.app|repl\.co|surge\.sh|000webhostapp\.com|wordpress\.com|framer\.app|framer\.website|carrd\.co|gitbook\.io|notion\.site|jimdosite\.com|yolasite\.com|mystrikingly\.com|strikingly\.com|webnode\.page|site123\.me|ukit\.me|tilda\.ws|wuaze\.com|rf\.gd|freehostia\.com|infinityfreeapp\.com|ipfs\.io|ipfs\.dweb\.link|dweb\.link|fleek\.co|on-fleek\.app|myshopify\.com|lovable\.app|bolt\.host|webcindario\.com|ngrok-free\.app|ngrok\.io|trycloudflare\.com|codeanyapp\.com|qr-codes\.io|typedream\.app|softr\.app|bubbleapps\.io|appspot\.com|cloudfront\.net|translate\.goog)$/;
+  const LUU_TRU_DAM_MAY = /(^|\.)(s3[.-]?[a-z0-9-]*\.amazonaws\.com|storage\.googleapis\.com|blob\.core\.windows\.net|r2\.cloudflarestorage\.com|digitaloceanspaces\.com|backblazeb2\.com|firebasestorage\.googleapis\.com|web\.core\.windows\.net)$/;
+  const FORM_CONG_CU = /(^|\.)(docs\.google\.com|forms\.gle|sites\.google\.com|jotform\.com|typeform\.com|forms\.office\.com|forms\.app|formstack\.com|zfrmz\.com|wufoo\.com|123formbuilder\.com|cognitoforms\.com)$/;
+  const HAU_TO_CAP_2 = /^(com|net|org|edu|gov|co|ac|or|ne|go|gob|nic|mil|info|biz|int|ltd|plc|sch|in|id|me|web|nom)$/;
+
+  // Miền đăng ký gần đúng (không cần cả Public Suffix List để chạy được trong content script):
+  // 2 nhãn cuối, hoặc 3 nhãn nếu là đuôi cấp 2 kiểu com.vn / co.uk; nền tảng miễn phí thì giữ thêm 1 nhãn của người dùng.
+  function mienGanDung(host) {
+    if (!host || laIp(host)) return host || "";
+    const n = host.replace(/\.$/, "").split(".");
+    let k = n.length >= 3 && HAU_TO_CAP_2.test(n[n.length - 2]) && n[n.length - 1].length === 2 ? 3 : 2;
+    const nen = n.slice(-k).join(".");
+    if (NEN_TANG_MIEN_PHI.test(host) && n.length > k) {
+      const goc = n.slice(-k - 1).join(".");
+      if (NEN_TANG_MIEN_PHI.test(goc) && goc !== nen) k += 1; else if (NEN_TANG_MIEN_PHI.test(nen)) k += 1;
+    }
+    return n.slice(-Math.min(k, n.length)).join(".");
+  }
+  // Nhãn chính của miền đăng ký: "vietcombank.com.vn" -> "vietcombank".
+  const nhanChinh = (mien) => (mien || "").split(".")[0] || "";
+  function entropy(s) {
+    if (!s) return 0;
+    const d = {};
+    for (const c of s) d[c] = (d[c] || 0) + 1;
+    let e = 0;
+    for (const k in d) { const p = d[k] / s.length; e -= p * Math.log2(p); }
+    return e;
+  }
+
   // ---------- URL ----------
   function trichUrl(url) {
     let u = null;
@@ -49,8 +81,60 @@
       u_query_len: log1(u ? u.search.length : 0),
       u_tld_risky: TLD_RUI_RO.test(host) ? 1 : 0,
       u_keywords: TU_KHOA_URL.test((host + duong).toLowerCase()) ? 1 : 0,
-      u_root_only: u && (duong === "/" || duong === "") && !u.search ? 1 : 0
+      u_root_only: u && (duong === "/" || duong === "") && !u.search ? 1 : 0,
+      ...trichUrlMoRong(host, duong, u)
     };
+  }
+
+  // Nhóm URL mở rộng (v0.10): cấu trúc miền đăng ký, nền tảng miễn phí, lưu trữ đám mây.
+  function trichUrlMoRong(host, duong, u) {
+    const mien = mienGanDung(host);
+    const nhan = nhanChinh(mien);
+    const con = host && mien ? host.slice(0, Math.max(0, host.length - mien.length)).replace(/\.$/, "").replace(/^www\.?/, "") : "";
+    return {
+      u_sub_depth: con ? con.split(".").length : 0,
+      u_sub_len: log1(con.length),
+      u_reg_len: nhan.length,
+      u_reg_digits: dem(nhan, /\d/g),
+      u_reg_entropy: entropy(nhan),
+      u_free_host: NEN_TANG_MIEN_PHI.test(host) ? 1 : 0,
+      u_cloud_storage: LUU_TRU_DAM_MAY.test(host) ? 1 : 0,
+      u_form_builder: FORM_CONG_CU.test(host) ? 1 : 0,
+      u_tld_len: host.includes(".") ? host.split(".").pop().length : 0,
+      u_path_html: /\.(html?|php|aspx?)$/i.test(duong) ? 1 : 0,
+      u_path_kw: /login|signin|sign-in|logon|verify|verification|secure|account|update|wallet|auth|session|webscr|confirm|unlock|recover|validate|support|billing|invoice/i.test(duong) ? 1 : 0,
+      u_path_random: /\/[a-z0-9]{20,}(\/|$)|\/[a-f0-9]{16,}(\/|$)/i.test(duong) ? 1 : 0,
+      u_fragment: u && u.hash.length > 1 ? 1 : 0,
+      u_query_email: u && /[?&#][^=]*=?[^&]*%40|@[a-z0-9-]+\.[a-z]{2,}/i.test(u.search + u.hash) ? 1 : 0
+    };
+  }
+
+
+  // ---------- Túi từ băm (cho mô hình từ ngữ LR) ----------
+  // Trả về mảng mã băm FNV-1a 32 bit (không trùng) của các "từ" có tiền tố theo nguồn:
+  //   h: nhãn host   p: từ trong đường dẫn   ti: từ trong tiêu đề   w: từ nội dung (và cặp từ liền nhau)
+  //   in: tên/placeholder ô nhập   r: miền đăng ký của tài nguyên ngoài (link, ảnh, script, form)
+  // Chỉ lấy mã băm, không giữ nguyên văn bản; mô hình tự lấy phần dư theo số ô của nó.
+  function fnv1a(s) {
+    let h = 0x811c9dc5;
+    for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+    return h >>> 0;
+  }
+  const tachTu = (s, min = 2) => boDau(s).split(/[^a-z0-9]+/).filter((w) => w.length >= min && w.length <= 24);
+  function tuKhoa(h, url, vanBan, tieuDe, inputs, nguonNgoai) {
+    const ra = new Set();
+    let u = null;
+    try { u = new URL(url); } catch { /* bỏ qua */ }
+    const host = u ? u.hostname.toLowerCase() : "";
+    for (const w of host.split(/[.-]/).filter(Boolean)) ra.add("h:" + w);
+    ra.add("tld:" + (host.split(".").pop() || ""));
+    for (const w of tachTu(u ? u.pathname + " " + u.search.slice(0, 200) : "", 3).slice(0, 30)) ra.add("p:" + w);
+    for (const w of tachTu(tieuDe).slice(0, 20)) ra.add("ti:" + w);
+    const tu = tachTu(vanBan.slice(0, 4000)).slice(0, 400);
+    for (let i = 0; i < tu.length; i++) { ra.add("w:" + tu[i]); if (i + 1 < tu.length && i < 200) ra.add("w2:" + tu[i] + "_" + tu[i + 1]); }
+    for (const s of inputs.slice(0, 30)) for (const w of tachTu(s).slice(0, 6)) ra.add("in:" + w);
+    for (const m of nguonNgoai.slice(0, 60)) ra.add("r:" + m);
+    return [...ra].map(fnv1a);
   }
 
   // ---------- Phân tích HTML ----------
@@ -161,7 +245,83 @@
       p_lang_vi: /<html\b[^>]*lang\s*=\s*["']?vi/i.test(h) ? 1 : 0
     };
 
-    return { B, C, D, P, hostDen, diemDen };
+
+    // ----- Nhóm I: trang tự nhận là ai so với miền của chính nó (tổng quát, không cần danh sách thương hiệu) -----
+    // Trang thật thường có tên mình trong tiêu đề và trỏ link về chính mình; trang sao chép lại trỏ hàng loạt về miền
+    // của thương hiệu bị giả mạo và lấy tên thương hiệu đó làm tiêu đề.
+    const mienTrang = mienGanDung(host);
+    const nhanTrang = nhanChinh(mienTrang);
+    const hostGon = host.replace(/[^a-z0-9]/g, "");
+    const tieuDeGoc = (h.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i) || [])[1] || "";
+    const tenSite = attr((h.match(/<meta\b[^>]*property\s*=\s*["']og:site_name["'][^>]*>/i) || [""])[0], "content");
+    const tieuDeGon = boDau(tieuDeGoc + " " + tenSite).replace(/[^a-z0-9]/g, "");
+    const tuTieuDe = boDau(tieuDeGoc + " " + tenSite).split(/[^a-z0-9]+/).filter((w) => w.length >= 4 && !/^(login|sign|signin|home|page|account|online|welcome|trang|dang|nhap|chu|with|your|from|this|that|the|and|official|website|services?|portal|secure|verify|bank|banking|wallet|mail|email|index|untitled|document)$/.test(w));
+    const lienKetTaiNguyen = [
+      ...hrefs,
+      ...thanThe("img").map((t) => attr(t, "src")),
+      ...thanThe("script").map((t) => attr(t, "src")),
+      ...thanThe("link").map((t) => attr(t, "href")),
+      ...dich
+    ].filter((x) => x && !/^(#|javascript:|data:|mailto:|tel:|blob:)/i.test(x));
+    const demMien = {};
+    let tuThan = 0;
+    for (const x of lienKetTaiNguyen) {
+      if (!/^(https?:)?\/\//i.test(x)) { tuThan++; continue; }
+      const m = mienGanDung(hostCua(x, "https://" + host) || "");
+      if (!m || m === mienTrang) { tuThan++; continue; }
+      demMien[m] = (demMien[m] || 0) + 1;
+    }
+    const [mienNgoaiNhieu, soNgoaiNhieu] = Object.entries(demMien).sort((a, b) => b[1] - a[1])[0] || ["", 0];
+    const nhanNgoai = nhanChinh(mienNgoaiNhieu);
+    const linkHopLe = hrefs.filter((x) => x && !/^(#|javascript:|mailto:|tel:)/i.test(x));
+    const linkTuThan = linkHopLe.filter((x) => !/^(https?:)?\/\//i.test(x) || mienGanDung(hostCua(x, "https://" + host) || "") === mienTrang).length;
+    const favTag = (h.match(/<link\b[^>]*rel\s*=\s*["']?[^"'>]*icon[^>]*>/i) || [""])[0];
+    const favHref = attr(favTag, "href");
+    const banQuyen = boDau((vanBan.match(/(?:©|&copy;|copyright)[^.|<]{0,60}/i) || [""])[0]).split(/[^a-z0-9]+/).filter((w) => w.length >= 4 && !/^(copyright|rights|reserved|inc|ltd|corp|corporation|company|group|llc|limited|all)$/.test(w));
+    const I = {
+      i_title_in_host: (nhanTrang.length >= 3 && tieuDeGon.includes(nhanTrang)) || tuTieuDe.some((w) => hostGon.includes(w)) ? 1 : 0,
+      i_title_empty: tieuDeGoc.trim() ? 0 : 1,
+      i_self_link_ratio: tyLe(linkTuThan, linkHopLe.length),
+      i_resources: log1(lienKetTaiNguyen.length),
+      i_self_resource_ratio: tyLe(tuThan, lienKetTaiNguyen.length),
+      i_top_ext_share: tyLe(soNgoaiNhieu, lienKetTaiNguyen.length),
+      i_ext_domains: log1(Object.keys(demMien).length),
+      i_top_ext_in_title: nhanNgoai.length >= 3 && tieuDeGon.includes(nhanNgoai) && !hostGon.includes(nhanNgoai) ? 1 : 0,
+      i_favicon_ext: favHref && laNgoai(favHref, host) && mienGanDung(hostCua(favHref, "https://" + host) || "") !== mienTrang ? 1 : 0,
+      i_favicon_data: /^data:/i.test(favHref) ? 1 : 0,
+      i_copyright_in_host: banQuyen.some((w) => hostGon.includes(w)) ? 1 : 0,
+      i_copyright: banQuyen.length ? 1 : 0
+    };
+
+    // ----- Nhóm T: nội dung chữ (từ khóa thúc ép, lời mời đăng nhập, chặn bot) -----
+    const chu = boDau(vanBan.slice(0, 20000));
+    const T = {
+      t_words: log1(chu.split(" ").length),
+      t_urgency: dem(chu, /suspend|locked|unusual (sign.?in )?activity|unauthori[sz]ed|verify your|confirm your|validate your|expire|limited access|immediately|within 24 hours|action required|bi khoa|tam khoa|xac minh|het han|cap nhat thong tin|khan cap|kich hoat lai/g),
+      t_login: dem(chu, /sign.?in|log.?in|password|dang nhap|mat khau|email address|username|ten dang nhap|forgot/g),
+      t_challenge: /just a moment|checking your browser|verify you are human|are you a robot|captcha|turnstile|cloudflare/.test(chu) || /challenges\.cloudflare\.com|hcaptcha\.com|google\.com\/recaptcha/i.test(h) ? 1 : 0,
+      t_prize: /congratulations|you (have )?won|claim (your )?(prize|reward|gift)|free gift|airdrop|giveaway|trung thuong|qua tang/.test(chu) ? 1 : 0,
+      t_doc: /docusign|shared (a )?(file|document)|view document|onedrive|sharepoint|dropbox|wetransfer|secure message|voicemail/.test(chu) ? 1 : 0,
+      t_support: /toll.?free|helpline|tech(nical)? support|virus (was )?detected|your (computer|device|pc) (is|has been)/.test(chu) ? 1 : 0,
+      t_delivery: /parcel|package|shipment|delivery|redelivery|usps|dhl|fedex|toll|giao hang|buu kien/.test(chu) ? 1 : 0,
+      t_privacy_links: /privacy|terms|cookie|dieu khoan|chinh sach/.test(chu) ? 1 : 0
+    };
+    const P2 = {
+      p_email_inputs: kieuInput.filter((k) => k === "email").length + demNhan(/e-?mail|user(name)?|login/),
+      p_text_inputs: kieuInput.filter((k) => k === "" || k === "text" || k === "tel" || k === "number").length,
+      p_buttons: dem(h, /<button\b/gi),
+      p_noindex: /<meta\b[^>]*name\s*=\s*["']?robots["']?[^>]*noindex/i.test(h) ? 1 : 0,
+      p_canonical: /<link\b[^>]*rel\s*=\s*["']?canonical/i.test(h) ? 1 : 0,
+      p_og_tags: dem(h, /<meta\b[^>]*property\s*=\s*["']?og:/gi),
+      p_nav_footer: (/<nav\b/i.test(h) ? 1 : 0) + (/<footer\b/i.test(h) ? 1 : 0),
+      p_css_links: dem(h, /<link\b[^>]*stylesheet/gi),
+      p_analytics: /googletagmanager\.com|google-analytics\.com|gtag\(|fbq\(|hotjar|clarity\.ms|yandex\.ru\/metrika/i.test(h) ? 1 : 0,
+      p_spa_shell: /<div\b[^>]*id\s*=\s*["'](root|app|__next|__nuxt)["']/i.test(h) && vanBan.length < 400 ? 1 : 0,
+      p_iframes: iframes.length
+    };
+
+    const token = tuKhoa(h, url, vanBan, tieuDeGoc + " " + tenSite, nhanInput, Object.keys(demMien));
+    return { B, C, D, P, I, T, P2, hostDen, diemDen, token };
   }
 
   // Quy tắc diễn giải: mỗi tín hiệu có mức "manh" (gần như chỉ có ở trang lừa đảo) hoặc "vua"/"yeu".
@@ -207,9 +367,9 @@
 
   function phanTich(html, url) {
     const ph = phanTichHtml(String(html || ""), url);
-    const dacTrung = Object.assign({}, trichUrl(url), ph.B, ph.C, ph.D, ph.P);
+    const dacTrung = Object.assign({}, trichUrl(url), ph.B, ph.C, ph.D, ph.P, ph.I, ph.T, ph.P2);
     const tinHieu = taoTinHieu(ph);
-    return { dacTrung, tinHieu, ketLuan: ketLuan(tinHieu), diemDenGuiDuLieu: ph.hostDen };
+    return { dacTrung, tinHieu, ketLuan: ketLuan(tinHieu), diemDenGuiDuLieu: ph.hostDen, token: ph.token };
   }
 
   const extract = (html, url) => phanTich(html, url).dacTrung;

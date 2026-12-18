@@ -78,8 +78,50 @@ test("mô hình học máy nâng lên đáng ngờ nhưng không áp lên trang 
   assert.equal(danhGia({ pageUrl: "https://abc.example/", tinHieu: th("Blog"), cauHinh, mauHinh: { xacSuat: 0.5, nguong: 0.95 } }).muc, MUC.AN_TOAN);
   assert.equal(danhGia({ pageUrl: "https://www.vietcombank.com.vn/", tinHieu: th("Vietcombank"), cauHinh, mauHinh: mh }).muc, MUC.AN_TOAN);
 });
-test("mô hình một mình, không có tín hiệu phụ, không đủ để cảnh báo", () => {
-  const hv = { tinHieu: [], ketLuan: "khong-ro" };
+test("v0.10: mô hình chấm cả trang KHÔNG có ô nhạy cảm, hai ngưỡng đáng ngờ / nguy hiểm", () => {
+  const hv = { tinHieu: [], ketLuan: "khong-ro", dacTrung: { u_free_host: 1 } };
+  const tinHieu = { truongNhay: [], title: "Sign in", headings: [], logo: [], hanhVi: hv };
+  const mh = (p) => ({ xacSuat: p, nguong: 0.98, nguongNguyHiem: 0.999 });
+  assert.equal(danhGia({ pageUrl: "https://abc.weebly.com/", tinHieu, cauHinh, mauHinh: mh(0.5) }).muc, MUC.KHONG_AP_DUNG);
+  const dn = danhGia({ pageUrl: "https://abc.weebly.com/", tinHieu, cauHinh, mauHinh: mh(0.99) });
+  assert.equal(dn.muc, MUC.DANG_NGO);
+  assert.ok(dn.lyDo.some((l) => /nền tảng tạo web miễn phí/.test(l)));
+  assert.equal(danhGia({ pageUrl: "https://abc.weebly.com/", tinHieu, cauHinh, mauHinh: mh(0.9999) }).muc, MUC.NGUY_HIEM);
+});
+test("v0.10: mô hình không bao giờ cảnh báo cổng thanh toán hay miền chính chủ, kể cả trang không có ô nhập", () => {
+  const tinHieu = { truongNhay: [], title: "Vietcombank", headings: [], logo: [], hanhVi: { tinHieu: [], ketLuan: "khong-ro", dacTrung: {} } };
+  const mh = { xacSuat: 0.9999, nguong: 0.98, nguongNguyHiem: 0.999 };
+  assert.equal(danhGia({ pageUrl: "https://www.vietcombank.com.vn/", tinHieu, cauHinh, mauHinh: mh }).muc, MUC.KHONG_AP_DUNG);
+  assert.equal(danhGia({ pageUrl: "https://pay.vnpay.vn/", tinHieu: { ...tinHieu, title: "Thanh toán" }, cauHinh, mauHinh: mh }).muc, MUC.KHONG_AP_DUNG);
+});
+test("v0.10: luật hành vi mức vừa chỉ nâng lên đáng ngờ khi mô hình đồng tình (điểm >= 0,5)", () => {
+  const hv = { tinHieu: [{ ma: "B_FORM_NGOAI", manh: "vua", moTa: "a" }, { ma: "B_TRA_IP", manh: "vua", moTa: "b" }], ketLuan: "dang-ngo", dacTrung: {} };
   const tinHieu = { truongNhay: ["mat-khau"], title: "Blog", headings: [], logo: [], hanhVi: hv };
-  assert.equal(danhGia({ pageUrl: "https://abc.example/", tinHieu, cauHinh, mauHinh: { xacSuat: 0.99, nguong: 0.95 } }).muc, MUC.AN_TOAN);
+  const mh = (p) => ({ xacSuat: p, nguong: 0.98 });
+  assert.equal(danhGia({ pageUrl: "https://abc.example/", tinHieu, cauHinh, mauHinh: mh(0.2) }).muc, MUC.AN_TOAN);
+  assert.equal(danhGia({ pageUrl: "https://abc.example/", tinHieu, cauHinh, mauHinh: mh(0.6) }).muc, MUC.DANG_NGO);
+  // Tín hiệu mạnh vẫn đủ một mình.
+  const manh = { ...hv, tinHieu: [{ ma: "B_TELEGRAM", manh: "manh", moTa: "t" }], ketLuan: "nguy-hiem" };
+  assert.equal(danhGia({ pageUrl: "https://abc.example/", tinHieu: { ...tinHieu, hanhVi: manh }, cauHinh, mauHinh: mh(0.1) }).muc, MUC.NGUY_HIEM);
+});
+test("đặc trưng v0.10: nền tảng miễn phí, trang sao chép thương hiệu khác, miền gần đúng", () => {
+  const html = `<html><head><title>Microsoft Office 365</title><link rel="icon" href="https://www.microsoft.com/favicon.ico"></head><body>
+    <a href="https://www.microsoft.com/privacy">a</a><a href="https://www.microsoft.com/terms">b</a><img src="https://www.microsoft.com/logo.png">
+    <form action="next.php"><input type="email" name="login"><input type="password"></form></body></html>`;
+  const f = F.extract(html, "https://office-verify.weebly.com/login.html");
+  assert.equal(f.u_free_host, 1);
+  assert.equal(f.i_top_ext_in_title, 1);
+  assert.equal(f.i_favicon_ext, 1);
+  assert.equal(f.u_sub_depth, 0); // office-verify.weebly.com là "miền đăng ký" trên nền tảng miễn phí
+  const that = F.extract(`<title>Vietcombank</title><a href="/a">a</a>`, "https://www.vietcombank.com.vn/");
+  assert.equal(that.i_title_in_host, 1);
+  assert.equal(that.u_reg_len, "vietcombank".length);
+  assert.equal(that.u_free_host, 0);
+});
+test("túi từ băm ổn định và không chứa trùng", () => {
+  const p1 = F.phanTich("<title>Sign in</title><p>verify your account</p>", "https://a.example/login");
+  const p2 = F.phanTich("<title>Sign in</title><p>verify your account</p>", "https://a.example/login");
+  assert.deepEqual(p1.token, p2.token);
+  assert.equal(new Set(p1.token).size, p1.token.length);
+  assert.ok(p1.token.every((h) => Number.isInteger(h) && h >= 0 && h < 2 ** 32));
 });

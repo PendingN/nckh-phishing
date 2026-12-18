@@ -87,7 +87,11 @@ AUC test 0,97. **Cần đọc kèm:**
 - Mô hình **không đứng một mình**: trên trang demo tối giản (một form đơn giản), mô hình cho điểm 100% dù là trang bình thường, vì chưa từng thấy trang nhỏ như vậy khi huấn luyện. Vì thế extension chỉ nâng lên "đáng ngờ" khi mô hình ≥ 0,95 **và** có ít nhất một tín hiệu hành vi mức vừa/mạnh. Tổ hợp này trên test cho recall 48%, 0 báo nhầm trong 1.500 trang hợp lệ.
 - Dữ liệu hoàn toàn nước ngoài: chưa có trang Việt Nam. Đây là rủi ro lớn nhất khi ứng dụng.
 
-## Tích hợp
+## Cập nhật v0.10
+
+Từ v0.10, `features.js` có 117 đặc trưng (thêm nhóm `i_` trang tự nhận, `t_` nội dung, URL mở rộng, nền tảng miễn phí, cấu trúc) và trả thêm `token` (túi từ băm). Mô hình mới chấm mọi trang. Các số liệu của mục 3 ở trên là của mô hình v0.9; số liệu, phương pháp và các lần thử của v0.10 nằm ở [`bao-cao-nang-cap-v0.10.md`](bao-cao-nang-cap-v0.10.md).
+
+## Tích hợp (v0.9; xem báo cáo v0.10 cho thay đổi)
 
 - `content.js` chỉ gọi `phanTich` khi trang có ô nhạy cảm, tối đa 1 lần mỗi 2 giây, và gửi `hanhVi` (tín hiệu, kết luận, điểm đến, 71 đặc trưng) cho service worker.
 - `detect.js` → `danhGia` chỉ **nâng** mức do so thương hiệu, không hạ. Trang bị chặn và cổng thanh toán trong danh sách trắng được xử lý trước.

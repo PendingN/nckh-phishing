@@ -1,0 +1,19 @@
+name: Đóng gói tiện ích
+
+# Đẩy tag dạng v0.9.0 để tạo bản phát hành kèm file zip của thư mục extension/.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cd extension && zip -r "../nckh-phishing-extension-${GITHUB_REF_NAME}.zip" .
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: nckh-phishing-extension-*.zip

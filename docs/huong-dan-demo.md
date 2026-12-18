@@ -1,0 +1,53 @@
+# Hướng dẫn xem thành quả
+
+Thư mục này chứa tiện ích Chrome phát hiện trang giả mạo (phishing), trang demo và máy chủ tùy chọn.
+
+## 1. Cài tiện ích (2 phút)
+
+1. Mở Chrome, vào `chrome://extensions`, bật **Chế độ nhà phát triển** (Developer mode).
+2. Bấm **Tải tiện ích đã giải nén** (Load unpacked), chọn thư mục `extension/` của repo (hoặc tải gói `.zip` ở mục Releases trên GitHub, giải nén rồi chọn thư mục đó).
+3. Ghim biểu tượng tiện ích lên thanh công cụ.
+
+## 2. Chạy demo
+
+```
+npm run demo
+```
+
+Mở http://localhost:8080 (cần Node 20 trở lên). Trang liệt kê 8 kịch bản, mỗi kịch bản mở ở một tên miền `*.localhost` riêng. Với mỗi trang, **bấm vào ô nhập** để thấy cảnh báo, và nhìn dấu "!" hoặc "?" trên biểu tượng tiện ích. Bấm biểu tượng để xem lý do.
+
+Ảnh chụp kết quả thật nằm ở `docs/images/demo/`. Kết quả mong đợi: 6 kịch bản đầu cảnh báo (4 "nguy hiểm", 2 "đáng ngờ"), kịch bản thư giả lập hiện nhãn và chặn khi bấm, kịch bản cuối (blog đăng nhập bình thường) **không** cảnh báo.
+
+## 3. Ba lớp bảo vệ
+
+1. **Trước khi tải trang.** Tên miền trong danh sách ChongLuaDao bị chặn ngay bằng `declarativeNetRequest` (14 luật cho 34.352 tên miền, chuyển sang trang cảnh báo của tiện ích). Ngoài ra, tên miền **nhái thương hiệu** (`vietcornbank.com.vn`, `vietcombank.vn-sc.top`, `m0mo.vn`, tên miền IDN giống chữ...) bị chặn khi bắt đầu điều hướng. Trang cảnh báo có nút "Quay lại nơi an toàn" và "Tôi hiểu rủi ro, vẫn truy cập" (cho phép miền đó đến hết phiên trình duyệt).
+2. **Khi thấy liên kết** (Gmail, Zalo web, Facebook, trang bất kỳ). Tiện ích giải các liên kết bọc (`google.com/url?q=`, `l.facebook.com/l.php?u=`, Outlook SafeLinks, Proofpoint...) để lấy **đích thật**, rồi kiểm tra đích bằng danh sách chặn, tên miền nhái và so chữ hiển thị với đích (chữ ghi `vietcombank.com.vn` nhưng link đi nơi khác là nguy hiểm). Link nguy hiểm được khoanh đỏ ngay khi hiện trên màn hình, rê chuột hiện nhãn kèm đích thật, bấm vào thì bị chặn bằng hộp thoại. Link rút gọn (bit.ly...) chỉ hiện "lưu ý" vì chưa biết đích.
+3. **Khi mở trang và bấm vào ô nhập.** Như các mục bên dưới.
+
+## 4. Các mức cảnh báo
+
+- **Nguy hiểm** (hộp thoại chặn): tự nhận một thương hiệu trong `brands.json` nhưng sai tên miền, nằm trong danh sách ChongLuaDao, hoặc script chứa token Telegram/webhook Discord/gửi tới IP trần.
+- **Đáng ngờ** (banner): từ 2 dấu hiệu hành vi mức vừa, mồi nhử ví crypto, hoặc mô hình học máy chấm cao kèm ít nhất một dấu hiệu hành vi.
+- Nút "Luôn tin tưởng" lưu miền vào danh sách trắng; quản lý ở trang Cài đặt của tiện ích.
+
+## 5. Máy chủ tùy chọn
+
+Xem [`server/README.md`](../server/README.md). Bật trong Cài đặt tiện ích (chuột phải biểu tượng, **Tùy chọn**), nhập `http://localhost:8787`.
+
+## 6. Kiểm thử
+
+```
+npm test
+```
+
+Đã kiểm tra tự động trong Chrome thật bằng `tests/e2e/kiem-tra-tu-dong.mjs` (8/8 kịch bản trang) và `tests/e2e/kiem-tra-truoc-khi-tai.mjs` (chặn trước khi tải và kiểm tra liên kết).
+
+## 7. Điều cần biết trước khi dùng thật
+
+- `extension/brands.json` là bản khởi tạo 25 thương hiệu, cần đối chiếu miền chính chủ (việc T014).
+- Mô hình học máy huấn luyện trên PhreshPhish (xem [`dac-trung-hanh-vi.md`](dac-trung-hanh-vi.md)): chưa kiểm chứng trên trang Việt Nam, và không được dùng một mình để cảnh báo.
+- Bản sao danh sách ChongLuaDao trên GitHub (`elliotwutingfeng/ChongLuaDao-Phishing-Blocklist`) cho thấy nội dung **giống hệt nhau** ở 4 phiên bản mình kiểm tra từ 8/2025 đến 10/2026, nên có thể không được làm mới thật. Với bảo vệ thật cần nguồn danh sách cập nhật hằng ngày.
+- Chưa thử trên Gmail/Zalo web thật (cần đăng nhập): việc giải link bọc kiểm thử bằng trang giả lập và đơn vị test; định dạng link bọc của Zalo chưa xác minh. Chưa giải link rút gọn.
+- Tên miền nhái chỉ bắt khoảng 1 đến 2% tên miền phishing (đa số không chứa tên thương hiệu); danh sách chặn mới là lớp chính trước khi tải.
+- Chưa có so logo bằng ảnh chụp, chưa có Firefox/Edge, chưa thử trên máy người dùng thật.
+- Trang trong demo là trang thử nghiệm do nhóm tạo; không phải trang lừa đảo thật.

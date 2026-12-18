@@ -1,8 +1,23 @@
-# Bộ dữ liệu gốc lớn (54 MB), tải lại từ UCI:
-# https://archive.ics.uci.edu/dataset/967/phiusiil+phishing+url+dataset
-Linh/PhiUSIIL_Phishing_URL_Dataset.csv
-node_modules/
-__pycache__/
+# Bộ dữ liệu gốc lớn (54 MB), tải lại từ UCI, xem data/README.md
+data/raw/PhiUSIIL_Phishing_URL_Dataset.csv
+data/processed/phiusiil-url-mau-thuan.csv
+
+# Huấn luyện
+training/rec/
+training/out/
 *.parquet
+__pycache__/
+.venv/
+
+# Node
+node_modules/
+package-lock.json
+
+# Gói phát hành
+dist/
+*.zip
+
+# Hệ điều hành và Office
 .DS_Store
+Thumbs.db
 ~$*

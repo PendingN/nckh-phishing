@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8">
+    <title>URL của tab</title>
+    <style>
+      body {
+        width: 325px;
+        padding: 14px;
+        font: 14px/1.5 system-ui;
+        color: #16363c;
+      }
+
+      h1 {
+        font-size: 19px;
+      }
+
+      #url {
+        overflow-wrap: anywhere;
+        background: #eef6f5;
+        padding: 10px;
+      }
+
+      dt {
+        font-weight: 600;
+      }
+
+      dd {
+        margin: 0 0 5px;
+        overflow-wrap: anywhere;
+      }
+    </style>
+    <script type="module" src="popup.js"></script>
+  </head>
+  <body>
+    <h1>URL của tab hiện tại</h1>
+    <p id="url">Đang đọc URL…</p>
+    <p id="verdict" role="status" style="font-weight:600"></p>
+    <dl id="features"></dl>
+    <button id="scan-form" type="button">Kiểm tra biểu mẫu</button>
+    <p id="scan-result" role="status" style="white-space: pre-line"></p>
+  </body>
+</html>

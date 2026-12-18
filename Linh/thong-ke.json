@@ -1,0 +1,12 @@
+{
+  "source_file": "PhiUSIIL_Phishing_URL_Dataset.csv",
+  "sha256": "A236549CD369CD80BD478FF8E1779CBF44C58D5C3F79F7A51A1ADBED7D06D1C6",
+  "total_rows": 235795,
+  "phishing_label_0": 100945,
+  "legitimate_label_1": 134850,
+  "blank_url_rows": 0,
+  "invalid_label_rows": 0,
+  "repeated_url_label_rows": 425,
+  "conflicting_distinct_urls": 0,
+  "clean_rows": 235370
+}

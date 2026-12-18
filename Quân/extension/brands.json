@@ -1,0 +1,702 @@
+{
+ "_ghiChu": "Danh sách KHỞI TẠO do Claude soạn, cần đối chiếu với nguồn chính thức (việc T014) trước khi dùng thật. 'tuKhoa' là cụm đã bỏ dấu, viết thường; tránh từ quá ngắn gây khớp nhầm. 'thuongHieuToanCau' chỉ dùng cho kiểm tra tên miền nhái (typosquat), không dùng để suy ra thương hiệu tự nhận trong nội dung trang.",
+ "thuongHieu": [
+  {
+   "ten": "Vietcombank",
+   "tuKhoa": [
+    "vietcombank",
+    "vcb digibank",
+    "vcbdigibank"
+   ],
+   "mien": [
+    "vietcombank.com.vn",
+    "vietcombank.vn"
+   ],
+   "nhan": [
+    "vietcombank",
+    "vcbdigibank",
+    "vcb"
+   ]
+  },
+  {
+   "ten": "BIDV",
+   "tuKhoa": [
+    "bidv",
+    "smartbanking bidv"
+   ],
+   "mien": [
+    "bidv.com.vn",
+    "bidv.vn"
+   ],
+   "nhan": [
+    "bidv"
+   ]
+  },
+  {
+   "ten": "VietinBank",
+   "tuKhoa": [
+    "vietinbank",
+    "ipay vietinbank"
+   ],
+   "mien": [
+    "vietinbank.vn"
+   ],
+   "nhan": [
+    "vietinbank"
+   ]
+  },
+  {
+   "ten": "Agribank",
+   "tuKhoa": [
+    "agribank",
+    "e-mobile banking agribank"
+   ],
+   "mien": [
+    "agribank.com.vn"
+   ],
+   "nhan": [
+    "agribank"
+   ]
+  },
+  {
+   "ten": "Techcombank",
+   "tuKhoa": [
+    "techcombank"
+   ],
+   "mien": [
+    "techcombank.com.vn",
+    "techcombank.com"
+   ],
+   "nhan": [
+    "techcombank"
+   ]
+  },
+  {
+   "ten": "MB Bank",
+   "tuKhoa": [
+    "mbbank",
+    "mb bank",
+    "ngan hang quan doi"
+   ],
+   "mien": [
+    "mbbank.com.vn"
+   ],
+   "nhan": [
+    "mbbank"
+   ]
+  },
+  {
+   "ten": "ACB",
+   "tuKhoa": [
+    "acb one",
+    "ngan hang a chau",
+    "acb.com.vn"
+   ],
+   "mien": [
+    "acb.com.vn"
+   ],
+   "nhan": [
+    "acb"
+   ]
+  },
+  {
+   "ten": "VPBank",
+   "tuKhoa": [
+    "vpbank",
+    "vp bank",
+    "vpbank neo"
+   ],
+   "mien": [
+    "vpbank.com.vn"
+   ],
+   "nhan": [
+    "vpbank"
+   ]
+  },
+  {
+   "ten": "TPBank",
+   "tuKhoa": [
+    "tpbank",
+    "tp bank"
+   ],
+   "mien": [
+    "tpb.vn",
+    "tpbank.com.vn"
+   ],
+   "nhan": [
+    "tpbank"
+   ]
+  },
+  {
+   "ten": "Sacombank",
+   "tuKhoa": [
+    "sacombank"
+   ],
+   "mien": [
+    "sacombank.com.vn",
+    "sacombank.com"
+   ],
+   "nhan": [
+    "sacombank"
+   ]
+  },
+  {
+   "ten": "VIB",
+   "tuKhoa": [
+    "ngan hang quoc te vib",
+    "vib online",
+    "myvib"
+   ],
+   "mien": [
+    "vib.com.vn"
+   ],
+   "nhan": [
+    "vib"
+   ]
+  },
+  {
+   "ten": "HDBank",
+   "tuKhoa": [
+    "hdbank"
+   ],
+   "mien": [
+    "hdbank.com.vn"
+   ],
+   "nhan": [
+    "hdbank"
+   ]
+  },
+  {
+   "ten": "SHB",
+   "tuKhoa": [
+    "shb mobile",
+    "ngan hang sai gon ha noi"
+   ],
+   "mien": [
+    "shb.com.vn"
+   ],
+   "nhan": [
+    "shb"
+   ]
+  },
+  {
+   "ten": "OCB",
+   "tuKhoa": [
+    "ocb omni",
+    "ngan hang phuong dong"
+   ],
+   "mien": [
+    "ocb.com.vn"
+   ],
+   "nhan": [
+    "ocb"
+   ]
+  },
+  {
+   "ten": "MSB",
+   "tuKhoa": [
+    "msb m-banking",
+    "ngan hang hang hai"
+   ],
+   "mien": [
+    "msb.com.vn"
+   ],
+   "nhan": [
+    "msb"
+   ]
+  },
+  {
+   "ten": "SCB",
+   "tuKhoa": [
+    "ngan hang sai gon scb",
+    "scb digibank"
+   ],
+   "mien": [
+    "scb.com.vn"
+   ],
+   "nhan": [
+    "scb"
+   ]
+  },
+  {
+   "ten": "Eximbank",
+   "tuKhoa": [
+    "eximbank"
+   ],
+   "mien": [
+    "eximbank.com.vn"
+   ],
+   "nhan": [
+    "eximbank"
+   ]
+  },
+  {
+   "ten": "SeABank",
+   "tuKhoa": [
+    "seabank"
+   ],
+   "mien": [
+    "seabank.com.vn"
+   ],
+   "nhan": [
+    "seabank"
+   ]
+  },
+  {
+   "ten": "MoMo",
+   "tuKhoa": [
+    "momo",
+    "vi momo"
+   ],
+   "mien": [
+    "momo.vn",
+    "mservice.com.vn"
+   ],
+   "nhan": [
+    "momo"
+   ]
+  },
+  {
+   "ten": "ZaloPay",
+   "tuKhoa": [
+    "zalopay",
+    "zalo pay"
+   ],
+   "mien": [
+    "zalopay.vn"
+   ],
+   "nhan": [
+    "zalopay"
+   ]
+  },
+  {
+   "ten": "ViettelMoney",
+   "tuKhoa": [
+    "viettel money",
+    "viettelmoney"
+   ],
+   "mien": [
+    "viettelmoney.vn"
+   ],
+   "nhan": [
+    "viettelmoney"
+   ]
+  },
+  {
+   "ten": "VNeID",
+   "tuKhoa": [
+    "vneid",
+    "dinh danh dien tu"
+   ],
+   "mien": [
+    "vneid.gov.vn"
+   ],
+   "nhan": [
+    "vneid"
+   ]
+  },
+  {
+   "ten": "Cổng dịch vụ công quốc gia",
+   "tuKhoa": [
+    "cong dich vu cong quoc gia",
+    "dichvucong"
+   ],
+   "mien": [
+    "dichvucong.gov.vn"
+   ],
+   "nhan": [
+    "dichvucong"
+   ]
+  },
+  {
+   "ten": "Bảo hiểm xã hội Việt Nam",
+   "tuKhoa": [
+    "bao hiem xa hoi viet nam",
+    "vssid"
+   ],
+   "mien": [
+    "baohiemxahoi.gov.vn",
+    "vss.gov.vn"
+   ],
+   "nhan": [
+    "baohiemxahoi",
+    "vssid"
+   ]
+  },
+  {
+   "ten": "Tổng cục Thuế",
+   "tuKhoa": [
+    "tong cuc thue",
+    "thuedientu"
+   ],
+   "mien": [
+    "gdt.gov.vn",
+    "thuedientu.gdt.gov.vn"
+   ],
+   "nhan": [
+    "gdt",
+    "thuedientu"
+   ]
+  }
+ ],
+ "congThanhToan": [
+  "vnpay.vn",
+  "vnpayment.vn",
+  "napas.com.vn",
+  "payoo.vn",
+  "onepay.vn",
+  "9pay.vn",
+  "baokim.vn",
+  "nganluong.vn"
+ ],
+ "thuongHieuToanCau": [
+  {
+   "ten": "Facebook/Meta",
+   "nhan": [
+    "facebook",
+    "messenger"
+   ],
+   "mien": [
+    "facebook.com",
+    "fb.com",
+    "fb.me",
+    "messenger.com",
+    "meta.com",
+    "fbcdn.net",
+    "facebook.net",
+    "fbsbx.com",
+    "cdninstagram.com"
+   ]
+  },
+  {
+   "ten": "Instagram",
+   "nhan": [
+    "instagram"
+   ],
+   "mien": [
+    "instagram.com"
+   ]
+  },
+  {
+   "ten": "WhatsApp",
+   "nhan": [
+    "whatsapp"
+   ],
+   "mien": [
+    "whatsapp.com",
+    "wa.me"
+   ]
+  },
+  {
+   "ten": "Zalo",
+   "nhan": [
+    "zalo"
+   ],
+   "mien": [
+    "zalo.me",
+    "zaloapp.com",
+    "zalo.vn"
+   ]
+  },
+  {
+   "ten": "Shopee",
+   "nhan": [
+    "shopee"
+   ],
+   "mien": [
+    "shopee.vn",
+    "shopee.com",
+    "shopeepay.vn",
+    "shp.ee"
+   ],
+   "boQuaDuoiKhac": true
+  },
+  {
+   "ten": "Lazada",
+   "nhan": [
+    "lazada"
+   ],
+   "mien": [
+    "lazada.vn",
+    "lazada.com"
+   ],
+   "boQuaDuoiKhac": true
+  },
+  {
+   "ten": "Tiki",
+   "nhan": [
+    "tiki"
+   ],
+   "mien": [
+    "tiki.vn"
+   ]
+  },
+  {
+   "ten": "TikTok",
+   "nhan": [
+    "tiktok"
+   ],
+   "mien": [
+    "tiktok.com"
+   ],
+   "boQuaDuoiKhac": true
+  },
+  {
+   "ten": "Google",
+   "nhan": [
+    "google",
+    "gmail"
+   ],
+   "mien": [
+    "google.com",
+    "google.com.vn",
+    "gmail.com",
+    "youtube.com",
+    "gstatic.com",
+    "googleusercontent.com",
+    "googleapis.com",
+    "googlevideo.com",
+    "ggpht.com",
+    "withgoogle.com"
+   ],
+   "boQuaDuoiKhac": true
+  },
+  {
+   "ten": "Microsoft",
+   "nhan": [
+    "microsoft",
+    "outlook",
+    "office365",
+    "onedrive",
+    "sharepoint"
+   ],
+   "mien": [
+    "microsoft.com",
+    "live.com",
+    "office.com",
+    "outlook.com",
+    "microsoftonline.com",
+    "office365.com",
+    "sharepoint.com",
+    "onedrive.com",
+    "hotmail.com",
+    "msn.com",
+    "microsoftpersonalcontent.com",
+    "microsoftazuread-sso.com",
+    "msftauth.net",
+    "windows.com",
+    "bing.com",
+    "xbox.com",
+    "skype.com",
+    "azure.com"
+   ],
+   "boQuaDuoiKhac": true
+  },
+  {
+   "ten": "Apple",
+   "nhan": [
+    "apple",
+    "icloud"
+   ],
+   "mien": [
+    "apple.com",
+    "icloud.com",
+    "mzstatic.com",
+    "apple.news"
+   ],
+   "boQuaDuoiKhac": true
+  },
+  {
+   "ten": "PayPal",
+   "nhan": [
+    "paypal"
+   ],
+   "mien": [
+    "paypal.com",
+    "paypalobjects.com",
+    "paypal.me"
+   ],
+   "boQuaDuoiKhac": true
+  },
+  {
+   "ten": "Amazon",
+   "nhan": [
+    "amazon"
+   ],
+   "mien": [
+    "amazon.com",
+    "media-amazon.com",
+    "ssl-images-amazon.com",
+    "amazonaws.com",
+    "amazon.co.uk",
+    "amazon.de",
+    "amazon.co.jp"
+   ],
+   "boQuaDuoiKhac": true
+  },
+  {
+   "ten": "Netflix",
+   "nhan": [
+    "netflix"
+   ],
+   "mien": [
+    "netflix.com"
+   ],
+   "boQuaDuoiKhac": true
+  },
+  {
+   "ten": "Telegram",
+   "nhan": [
+    "telegram"
+   ],
+   "mien": [
+    "telegram.org",
+    "t.me",
+    "telegram.me"
+   ]
+  },
+  {
+   "ten": "DHL",
+   "nhan": [
+    "dhl"
+   ],
+   "mien": [
+    "dhl.com",
+    "dhl.de"
+   ],
+   "boQuaDuoiKhac": true
+  },
+  {
+   "ten": "Binance",
+   "nhan": [
+    "binance"
+   ],
+   "mien": [
+    "binance.com"
+   ],
+   "boQuaDuoiKhac": true
+  },
+  {
+   "ten": "Steam",
+   "nhan": [
+    "steampowered",
+    "steamcommunity"
+   ],
+   "mien": [
+    "steampowered.com",
+    "steamcommunity.com"
+   ]
+  },
+  {
+   "ten": "LinkedIn",
+   "nhan": [
+    "linkedin"
+   ],
+   "mien": [
+    "linkedin.com"
+   ]
+  },
+  {
+   "ten": "X/Twitter",
+   "nhan": [
+    "twitter"
+   ],
+   "mien": [
+    "twitter.com",
+    "x.com",
+    "t.co"
+   ]
+  },
+  {
+   "ten": "Dropbox",
+   "nhan": [
+    "dropbox"
+   ],
+   "mien": [
+    "dropbox.com",
+    "dropboxstatic.com",
+    "dropboxusercontent.com"
+   ]
+  },
+  {
+   "ten": "DocuSign",
+   "nhan": [
+    "docusign"
+   ],
+   "mien": [
+    "docusign.com",
+    "docusign.net"
+   ]
+  },
+  {
+   "ten": "Viettel",
+   "nhan": [
+    "viettel"
+   ],
+   "mien": [
+    "viettel.vn",
+    "viettel.com.vn",
+    "viettelpost.vn",
+    "viettelmoney.vn"
+   ]
+  },
+  {
+   "ten": "VNPT",
+   "nhan": [
+    "vnpt"
+   ],
+   "mien": [
+    "vnpt.vn",
+    "vnpt.com.vn",
+    "vnptmedia.vn"
+   ]
+  },
+  {
+   "ten": "MobiFone",
+   "nhan": [
+    "mobifone"
+   ],
+   "mien": [
+    "mobifone.vn"
+   ]
+  },
+  {
+   "ten": "VNPost",
+   "nhan": [
+    "vnpost"
+   ],
+   "mien": [
+    "vnpost.vn"
+   ]
+  },
+  {
+   "ten": "Grab",
+   "nhan": [
+    "grab"
+   ],
+   "mien": [
+    "grab.com"
+   ]
+  },
+  {
+   "ten": "Giao Hàng Nhanh",
+   "nhan": [
+    "ghn"
+   ],
+   "mien": [
+    "ghn.vn"
+   ]
+  },
+  {
+   "ten": "Giao Hàng Tiết Kiệm",
+   "nhan": [
+    "giaohangtietkiem",
+    "ghtk"
+   ],
+   "mien": [
+    "giaohangtietkiem.vn",
+    "ghtk.vn"
+   ]
+  }
+ ]
+}

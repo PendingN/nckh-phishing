@@ -164,6 +164,13 @@ Trang chặn: tiêu đề nêu thương hiệu, có nút trang chính thức, n�
 
 Lối vượt có rào cản gõ tên miền: `images/canh-bao/sau-2b-go-ten-mien.png`.
 
+### 3.8. Đã cân nhắc và không làm: mức "nhắc nhẹ" ở báo nhầm 1%
+
+Luồng mô hình ghi nhận ở báo nhầm 1% mô hình v0.10 bắt khoảng 88% phishing (so với khoảng 64% ở 0,1%), và gợi ý thêm một mức nhắc nhẹ không chặn (đổi biểu tượng, nhãn trong popup). v0.11 **không đẩy** mức này ra người dùng, vì:
+- Chỉ báo thụ động gần như không có tác dụng: cảnh báo thụ động của IE cho kết quả 90% bị lừa, bằng với không cảnh báo (Egelman 2008); người dùng ít nhìn thanh công cụ và thanh địa chỉ (Lin 2011).
+- Báo nhầm 1% nghĩa là cứ khoảng 100 trang thật lại có 1 lần nhắc. Người dùng sẽ quen bỏ qua dấu nhắc này, kéo theo cả hai mức cảnh báo thật (mệt mỏi cảnh báo, Akhawe & Felt 2013; Anderson/Vance 2015–2018).
+- Vùng điểm này có thể dùng **theo kiểu "kéo"**: chỉ hiện trong popup khi người dùng tự bấm vào biểu tượng để hỏi "trang này có an toàn không?", và ghi vào bộ đếm trên máy để khảo sát xem người dùng có dùng tới không. Việc này cần một ngưỡng riêng chọn trên validation (thuộc phần mô hình), nên để lại khi ngưỡng đó có trong `model.json`.
+
 ## 5. Hạn chế
 
 - **Chưa có người dùng thật.** Các hiệu ứng trong mục 2 đo ở người dùng Mỹ/Âu và ở bối cảnh khác (SSL, cài phần mềm, thư); không được dùng như dự báo cho tiện ích này.

@@ -1,6 +1,7 @@
 import readline from "node:readline"; import crypto from "node:crypto";
 // Dùng đúng features.js của extension để đặc trưng huấn luyện khớp với lúc chạy thật.
 await import("../extension/features.js");
+import { tinHieuTuHtml } from "./mo-phong-trang.mjs";
 const F = globalThis.NCKHFeatures;
 const rl = readline.createInterface({ input: process.stdin, crlfDelay: Infinity });
 const KW_DEAD = /suspended|account has been (suspended|disabled|deactivated)|404|not found|forbidden|access denied|domain (is )?(for sale|parked)|parked|coming soon|under construction|default web site|welcome to nginx|apache2|index of \/|it works!?|site can.?t be reached|this page isn.?t working|expired|has been removed|deceptive site|this domain/i;
@@ -35,7 +36,8 @@ for await (const line of rl) {
     dead: KW_DEAD.test(text.slice(0, 1500)), chall: KW_CHALL.test(text.slice(0, 1500) + html.slice(0, 3000)), wallet: KW_WALLET.test(text), prize: KW_PRIZE.test(text.slice(0, 1500)),
     support: KW_SUPPORT.test(text.slice(0, 2000)), doc: KW_DOC.test(text.slice(0, 1500)), loginWords: KW_LOGIN.test(text.slice(0, 2500)),
     spa: /<div\b[^>]*id\s*=\s*["'](root|app|__next|__nuxt)["']/i.test(html) && text.length < 400,
-    sig: p.tinHieu.map((t) => `${t.ma}|${t.manh}`), kl: p.ketLuan, feats: p.dacTrung
+    sig: p.tinHieu.map((t) => `${t.ma}|${t.manh}`), kl: p.ketLuan, feats: p.dacTrung, tok: p.token,
+    th: p.tinHieu.map(({ ma, manh, motMinh, moTa }) => ({ ma, manh, motMinh, moTa })), tt: tinHieuTuHtml(html, url)
   };
   process.stdout.write(JSON.stringify(rec) + "\n");
 }

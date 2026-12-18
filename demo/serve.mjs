@@ -8,11 +8,11 @@ const KICH_BAN = [
   ["vietcombank.vn-sc.localhost", "gia-vietcombank", "NGUY HIỂM", "Trang tự nhận Vietcombank nhưng miền vn-sc.localhost không phải vietcombank.com.vn. Bấm vào ô mật khẩu để thấy cảnh báo."],
   ["momo-xacthuc.localhost", "gia-momo-otp", "NGUY HIỂM hoặc ĐÁNG NGỜ", "Tự nhận MoMo, hỏi OTP. Cảnh báo khi bấm vào ô OTP."],
   ["qua-tri-an.localhost", "kit-telegram", "NGUY HIỂM", "Không nhắc thương hiệu nào, nhưng script chứa token bot Telegram (dấu hiệu kit lừa đảo, nhóm B)."],
-  ["uu-dai-the.localhost", "kit-chong-soi", "ĐÁNG NGỜ", "Hỏi số thẻ + CVV + mật khẩu, chặn chuột phải/F12, có mã tra IP (nhóm C và D)."],
+  ["uu-dai-the.localhost", "kit-chong-soi", "NGUY HIỂM", "Hỏi số thẻ + CVV + mật khẩu, chặn chuột phải/F12, có mã tra IP (nhóm C và D); từ v0.10 mô hình chấm 100% nên lên mức nguy hiểm."],
   ["vpbank-neo.localhost", "otp-hien-muon", "NGUY HIỂM sau 3 giây", "Ô OTP hiện muộn: tiện ích vẫn bắt được nhờ MutationObserver."],
   ["cong-mb.localhost", "trong-iframe", "NGUY HIỂM", "Ô mật khẩu nằm trong iframe, trang chính tự nhận MB Bank."],
   ["airdrop-nhan-qua.localhost", "vi-crypto", "ĐÁNG NGỜ", "Mồi nhử ví crypto: kết nối ví và nhập seed phrase (nhóm D)."],
-  ["thu-gia-lap.localhost", "lien-ket", "NHÃN + CHẶN khi bấm", "Giả lập thư Gmail/Facebook có link bọc: rê chuột để thấy nhãn và đích thật, bấm vào link nguy hiểm sẽ bị chặn."],
+  ["thu-gia-lap.localhost", "lien-ket", "NHÃN + CHẶN khi bấm", "Giả lập thư Gmail/Facebook có link bọc: rê chuột để thấy nhãn và đích thật, bấm vào link nguy hiểm sẽ bị chặn. Từ v0.10 trang còn hiện banner đáng ngờ ngay khi mở (giao diện Gmail trên miền lạ)."],
   ["blog.localhost", "dang-nhap-binh-thuong", "KHÔNG cảnh báo", "Trang đăng nhập bình thường, không thương hiệu, không dấu hiệu kit: dùng để kiểm tra không báo nhầm."]
 ];
 

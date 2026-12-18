@@ -26,6 +26,7 @@
   let viCrypto = false;
   let lanPhanTichCuoi = 0;
   let hanhViCu = null;
+  let soLanPhanTich = 0;
 
   function thuThap() {
     const truongNhay = new Set();
@@ -47,15 +48,17 @@
     const hanhDong = Array.from(document.forms, (f) => f.getAttribute("action")).filter(Boolean)
       .map(mienCuaUrl).filter(Boolean);
 
-    // Phân tích hành vi (nhóm B, C, D) chỉ chạy khi có ô nhạy cảm, và không quá 1 lần mỗi 2 giây.
+    // Phân tích trang (đặc trưng cho mô hình + tín hiệu hành vi B, C, D). Từ v0.10 chạy trên MỌI trang, vì phần lớn trang
+    // phishing không có ô mật khẩu/OTP trong HTML. Giới hạn: không quá 1 lần mỗi 2 giây và tối đa 15 lần mỗi trang.
     let hanhVi = null;
-    if (truongNhay.size && globalThis.NCKHFeatures) {
-      if (Date.now() - lanPhanTichCuoi > 2000 || !hanhViCu) {
+    if (globalThis.NCKHFeatures) {
+      if ((Date.now() - lanPhanTichCuoi > 2000 && soLanPhanTich < 15) || !hanhViCu) {
         try {
           const kq = globalThis.NCKHFeatures.phanTich(document.documentElement.outerHTML, location.href);
-          hanhViCu = { tinHieu: kq.tinHieu, ketLuan: kq.ketLuan, diemDen: kq.diemDenGuiDuLieu, dacTrung: kq.dacTrung };
+          hanhViCu = { tinHieu: kq.tinHieu, ketLuan: kq.ketLuan, diemDen: kq.diemDenGuiDuLieu, dacTrung: kq.dacTrung, token: kq.token };
           lanPhanTichCuoi = Date.now();
-        } catch (loi) { console.warn("NCKH: phân tích hành vi lỗi", loi); }
+          soLanPhanTich++;
+        } catch (loi) { console.warn("NCKH: phân tích trang lỗi", loi); }
       }
       hanhVi = hanhViCu;
     }
@@ -89,9 +92,11 @@
   }
 
   // ---- M2: cảnh báo khi người dùng focus vào ô nhạy cảm ----
+  // Mọi ô nhập chữ đều báo focus về service worker; service worker chỉ hiện cảnh báo nếu trang đã bị đánh giá
+  // đáng ngờ/nguy hiểm (trang thu email/SĐT cũng nguy hiểm dù không có ô mật khẩu).
   function laONhay(el) {
-    if (viCrypto && (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement)) return true;
-    return el instanceof HTMLInputElement && LOAI_O_NHAY.some(([, kiemTra]) => kiemTra(el));
+    if (el instanceof HTMLTextAreaElement) return true;
+    return el instanceof HTMLInputElement && !/^(hidden|checkbox|radio|submit|button|reset|image|file|range|color)$/i.test(el.type);
   }
 
   document.addEventListener("focusin", (e) => {

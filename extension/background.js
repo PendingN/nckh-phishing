@@ -61,9 +61,22 @@ let moHinhPromise;
 function layMoHinh() {
   moHinhPromise ??= (async () => {
     const { moHinh } = await chrome.storage.local.get("moHinh"); // bản cập nhật từ máy chủ (nếu có)
-    return napMoHinh(moHinh ?? (await (await fetch(chrome.runtime.getURL("data/model.json"))).json()));
+    const kemTheo = await (await fetch(chrome.runtime.getURL("data/model.json"))).json();
+    // Chỉ dùng bản từ máy chủ nếu nó dùng đúng bộ đặc trưng của features.js hiện tại (tránh mô hình cũ sau khi nâng cấp).
+    const hopLe = moHinh?.ten_dac_trung?.join() === kemTheo.ten_dac_trung.join();
+    return napMoHinh(hopLe ? moHinh : kemTheo);
   })();
   return moHinhPromise;
+}
+
+// Miền phổ biến (Chrome UX Report): mô hình không cảnh báo một mình trên các miền này (xem laMienPhoBien trong detect.js).
+let phoBienPromise;
+function layMienPhoBien() {
+  phoBienPromise ??= fetch(chrome.runtime.getURL("data/mien-pho-bien.txt"))
+    .then((r) => r.text())
+    .then((t) => new Set(t.split("\n").map((x) => x.trim()).filter((x) => x && !x.startsWith("#"))))
+    .catch(() => new Set());
+  return phoBienPromise;
 }
 
 let dsPromise;
@@ -192,7 +205,10 @@ function gopFrame(cacFrame) {
   const chinh = cacFrame[0] ?? ds[0];
   const hanhVi = ds.map((f) => f.hanhVi).filter(Boolean)
     .sort((a, b) => (MUC_HANH_VI[b.ketLuan] - MUC_HANH_VI[a.ketLuan]) || (b.tinHieu.length - a.tinHieu.length))[0] ?? null;
-  return { ...chinh, truongNhay: [...new Set(ds.flatMap((f) => f.truongNhay ?? []))], hanhVi };
+  // Mô hình chấm trên frame chính (giống dữ liệu huấn luyện: trang cấp cao nhất), tránh iframe quảng cáo gây báo nhầm.
+  const dacTrungChinh = chinh?.hanhVi?.dacTrung ?? null;
+  const gop = hanhVi && dacTrungChinh ? { ...hanhVi, dacTrung: dacTrungChinh, token: chinh.hanhVi.token ?? [] } : hanhVi;
+  return { ...chinh, truongNhay: [...new Set(ds.flatMap((f) => f.truongNhay ?? []))], hanhVi: gop };
 }
 
 chrome.runtime.onMessage.addListener((tin, nguoiGui, guiLai) => {
@@ -243,11 +259,11 @@ chrome.runtime.onMessage.addListener((tin, nguoiGui, guiLai) => {
     const biChan = tra(ds, urlTab);
     const mienChinhChu = cauHinh.thuongHieu.flatMap((h) => h.mien);
     let mauHinh = null;
-    if (tinHieu.hanhVi?.dacTrung && tinHieu.truongNhay.length) {
+    if (tinHieu.hanhVi?.dacTrung) {
       const mh = await layMoHinh();
-      mauHinh = { ...chamDiem(mh, tinHieu.hanhVi.dacTrung), nguong: mh.nguong_dang_ngo };
+      mauHinh = { ...chamDiem(mh, tinHieu.hanhVi.dacTrung, tinHieu.hanhVi.token ?? []), nguong: mh.nguong_dang_ngo, nguongNguyHiem: mh.nguong_nguy_hiem ?? null };
     }
-    const ketQua = danhGia({ pageUrl: urlTab, tinHieu, cauHinh, biChan, mauHinh, diemUrl: diemUrl(urlTab, mienChinhChu) });
+    const ketQua = danhGia({ pageUrl: urlTab, tinHieu, cauHinh, biChan, mauHinh, diemUrl: diemUrl(urlTab, mienChinhChu), mienPhoBien: await layMienPhoBien() });
 
     // Kiểm tra sâu tùy chọn: chỉ với trang đã ở mức "đáng ngờ", tên miền mới đăng ký thì nâng lên "nguy hiểm".
     if (ketQua.muc === MUC.DANG_NGO) {
@@ -265,7 +281,14 @@ chrome.runtime.onMessage.addListener((tin, nguoiGui, guiLai) => {
     if (pre && pre.url === urlTab && pre.muc === MUC.DANG_NGO && (ketQua.muc === MUC.AN_TOAN || ketQua.muc === MUC.KHONG_AP_DUNG)) {
       ketQua.muc = MUC.DANG_NGO; ketQua.lyDo = [...pre.lyDo, ...ketQua.lyDo.filter((l) => !/không|chưa/i.test(l))];
     }
+    const truoc = (await chrome.storage.session.get(`tab:${tabId}`))[`tab:${tabId}`];
     await chrome.storage.session.set({ [`tab:${tabId}`]: { ...ketQua, url: urlTab, luc: Date.now() } });
+    // Trang không có ô mật khẩu/OTP (trang thu email, mồi nhử ví, trang trung gian...) mà mô hình đánh giá nguy hiểm/đáng ngờ:
+    // hiện cảnh báo ngay, không chờ người dùng bấm vào ô nhập. Chỉ hiện 1 lần cho mỗi mức trên mỗi trang.
+    const canhBao = ketQua.muc === MUC.NGUY_HIEM || ketQua.muc === MUC.DANG_NGO;
+    if (canhBao && ketQua.diemMoHinh != null && !tinHieu.truongNhay.length && !(truoc?.url === urlTab && truoc.muc === ketQua.muc)) {
+      xuLyFocus(tabId, urlTab).catch(() => { /* tab đã đóng */ });
+    }
     await chrome.action.setBadgeText({ tabId, text: ketQua.muc === MUC.NGUY_HIEM ? "!" : ketQua.muc === MUC.DANG_NGO ? "?" : "" });
     await chrome.action.setBadgeBackgroundColor({ tabId, color: ketQua.muc === MUC.NGUY_HIEM ? "#c62828" : "#ef6c00" });
   }).catch(console.error);

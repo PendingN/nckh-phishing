@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "NCKH Phishing · Cảnh báo trang giả mạo",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "permissions": [
     "activeTab",
     "scripting",
@@ -22,6 +22,7 @@
       ],
       "js": [
         "features.js",
+        "giao-dien-canh-bao.js",
         "content.js",
         "links.js",
         "linkguard.js"
@@ -46,7 +47,8 @@
     {
       "resources": [
         "canh-bao.html",
-        "canh-bao.js"
+        "canh-bao.js",
+        "giao-dien-canh-bao.js"
       ],
       "matches": [
         "<all_urls>"

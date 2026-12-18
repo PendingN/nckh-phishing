@@ -26,7 +26,7 @@ http.createServer((req, res) => {
     return res.end(`<!doctype html><meta charset="utf-8"><title>Demo NCKH Phishing</title>
 <style>body{font:15px/1.5 system-ui;max-width:980px;margin:30px auto;color:#16363c}td,th{border:1px solid #ccd;padding:6px 8px;vertical-align:top}table{border-collapse:collapse}</style>
 <h1>Demo tiện ích NCKH Phishing</h1>
-<p>Cài tiện ích (xem HUONG-DAN.md), rồi mở từng kịch bản bên dưới. Với mỗi trang, <b>bấm vào ô nhập</b> để thấy cảnh báo, và nhìn biểu tượng tiện ích trên thanh công cụ (dấu "!" hoặc "?"). Bấm biểu tượng để xem lý do chi tiết.</p>
+<p>Cài tiện ích (xem HUONG-DAN.md), rồi mở từng kịch bản bên dưới. Trang nguy hiểm hiện cảnh báo ngay khi mở; với trang đáng ngờ, <b>bấm vào ô nhập</b> để thấy cảnh báo, và nhìn biểu tượng tiện ích trên thanh công cụ (dấu "!" hoặc "?"). Bấm biểu tượng để xem lý do chi tiết.</p>
 <table><tr><th>#</th><th>Kịch bản (miền)</th><th>Kết quả mong đợi</th><th>Ý nghĩa</th></tr>${hang}</table>`);
   }
   const m = url.pathname.match(/^\/pages\/([\w-]+\.html)$/);

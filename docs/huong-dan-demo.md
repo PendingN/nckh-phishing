@@ -14,7 +14,7 @@ Thư mục này chứa tiện ích Chrome phát hiện trang giả mạo (phishi
 npm run demo
 ```
 
-Mở http://localhost:8080 (cần Node 20 trở lên). Trang liệt kê 8 kịch bản, mỗi kịch bản mở ở một tên miền `*.localhost` riêng. Với mỗi trang, **bấm vào ô nhập** để thấy cảnh báo, và nhìn dấu "!" hoặc "?" trên biểu tượng tiện ích. Bấm biểu tượng để xem lý do.
+Mở http://localhost:8080 (cần Node 20 trở lên). Trang liệt kê 8 kịch bản, mỗi kịch bản mở ở một tên miền `*.localhost` riêng. Trang "nguy hiểm" hiện hộp cảnh báo ngay khi mở; trang "đáng ngờ" hiện thẻ cảnh báo khi **bấm vào ô nhập** (và ô bị khóa tới khi bạn xác nhận). Nhìn thêm dấu "!" hoặc "?" trên biểu tượng tiện ích; bấm biểu tượng để xem lý do.
 
 Ảnh chụp kết quả thật nằm ở `docs/images/demo/`. Kết quả mong đợi (v0.10): 7 kịch bản đầu cảnh báo (2 trang giả bị chặn trước khi tải, 4 "nguy hiểm", 1 "đáng ngờ"), kịch bản thư giả lập hiện nhãn và chặn khi bấm (và từ v0.10 có thêm banner "đáng ngờ" ngay khi mở vì là giao diện Gmail trên miền lạ), kịch bản cuối (blog đăng nhập bình thường) **không** cảnh báo.
 
@@ -32,6 +32,15 @@ Mở http://localhost:8080 (cần Node 20 trở lên). Trang liệt kê 8 kịch
 - Mô hình không cảnh báo một mình trên 8.392 miền phổ biến (Chrome UX Report), trừ dịch vụ cho người dùng tự đăng nội dung (Google Forms/Sites, SharePoint...). Chi tiết và số liệu: [`bao-cao-nang-cap-v0.10.md`](bao-cao-nang-cap-v0.10.md).
 - Nút "Luôn tin tưởng" lưu miền vào danh sách trắng; quản lý ở trang Cài đặt của tiện ích.
 
+### Cách cảnh báo hiện ra (v0.11)
+
+Thiết kế dựa trên nghiên cứu tâm lý người dùng, chi tiết và số liệu đo ở [`thiet-ke-canh-bao.md`](thiet-ke-canh-bao.md).
+
+- **Nguy hiểm**: hộp thoại giữa màn hình hiện ngay khi trang tải xong, trang phía sau bị làm mờ, mọi ô nhập bị khóa. Nút chính là "Đến trang [ngân hàng] chính thức" (khi biết thương hiệu bị giả) hoặc "Rời khỏi trang này". Muốn ở lại phải mở "Chi tiết" và **gõ lại tên miền** đang bị cảnh báo.
+- **Đáng ngờ, trang có ô nhập**: khi bấm vào ô, thẻ cảnh báo hiện ngay cạnh ô, hỏi "Đây có đúng là trang ... không?" và khóa ô tới khi bấm "Đúng trang tôi cần, tiếp tục".
+- **Đáng ngờ, trang không có ô nhập**: thanh cam ở đầu trang, không chặn.
+- Quyết định "tiếp tục/ở lại" được nhớ theo tên miền đến khi đóng trình duyệt. Trang Cài đặt có bảng thống kê phản ứng với cảnh báo (chỉ lưu trên máy, không lưu địa chỉ) và nút "Xuất JSON" cho khảo sát người dùng.
+
 ## 5. Máy chủ tùy chọn
 
 Xem [`server/README.md`](../server/README.md). Bật trong Cài đặt tiện ích (chuột phải biểu tượng, **Tùy chọn**), nhập `http://localhost:8787`.
@@ -42,7 +51,7 @@ Xem [`server/README.md`](../server/README.md). Bật trong Cài đặt tiện í
 npm test
 ```
 
-Đã kiểm tra tự động trong Chrome thật bằng `tests/e2e/kiem-tra-tu-dong.mjs` (8/8 kịch bản trang) và `tests/e2e/kiem-tra-truoc-khi-tai.mjs` (chặn trước khi tải và kiểm tra liên kết).
+Giao diện cảnh báo v0.11: `npm run test:e2e:canh-bao` (27 kiểm tra trong Chrome thật). Đã kiểm tra tự động trong Chrome thật bằng `tests/e2e/kiem-tra-tu-dong.mjs` (8/8 kịch bản trang) và `tests/e2e/kiem-tra-truoc-khi-tai.mjs` (chặn trước khi tải và kiểm tra liên kết).
 
 ## 7. Điều cần biết trước khi dùng thật
 

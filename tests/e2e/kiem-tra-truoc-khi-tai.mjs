@@ -20,8 +20,7 @@ console.log(`DS ChongLuaDao: chặn trước khi tải ${chan}/${hosts.length}`,
 const ca = [["http://0.watch-video.net:8080/pages/gia-vietcombank.html", true, "ds-chan"], ["http://vietcornbank.com.vn:8080/pages/dang-nhap-binh-thuong.html", true, "nhai"], ["http://vietcombank.vn-sc.top:8080/pages/dang-nhap-binh-thuong.html", true, "nhai-phu"],
   ["http://www.vietcombank.com.vn:8080/pages/dang-nhap-binh-thuong.html", false, "that"], ["http://example.com:8080/pages/dang-nhap-binh-thuong.html", false, "thuong"]];
 for (const [u, mong, ten] of ca) { const p = await thu(u); const ok = isCB(p) === mong; console.log((ok ? "ĐÚNG " : "SAI  ") + ten.padEnd(10), isCB(p) ? "→ trang cảnh báo" : "→ vào trang", u.slice(0, 70)); if (isCB(p)) await p.screenshot({ path: `${OUT}/canh-bao-${ten}.png` }); await p.close(); }
-// 3) vẫn truy cập
-{ const p = await thu("http://0.watch-video.net:8080/pages/dang-nhap-binh-thuong.html"); await p.click("#van-vao"); await new Promise((r) => setTimeout(r, 1500)); console.log("vẫn truy cập →", isCB(p) ? "SAI vẫn ở cảnh báo" : "ĐÚNG đã vào " + p.url().slice(0, 60)); await p.close(); }
+// 3) "vẫn truy cập" (phải gõ lại tên miền, nút nằm trong Shadow DOM đóng): xem tests/e2e/kiem-tra-canh-bao.mjs
 // 4) kiểm tra liên kết
 { const p = await thu("http://thu-gia-lap.localhost:8080/pages/lien-ket.html", 2500);
   const mau = await p.evaluate(() => [...document.querySelectorAll("li a")].map((a) => a.dataset.nckhMuc ?? "(chưa)"));

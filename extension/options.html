@@ -9,6 +9,8 @@
       input[type=text], input[type=password] { width: 100%; padding: 6px; box-sizing: border-box; }
       .ghi-chu { color: #555; font-size: 13px; }
       button { margin-top: 14px; padding: 7px 14px; }
+      table { border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+      td, th { border: 1px solid #ccd; padding: 4px 6px; text-align: left; }
     </style>
     <script type="module" src="options.js"></script>
   </head>
@@ -26,5 +28,12 @@
     <p id="kq" role="status"></p>
     <h2>Trang đã tin tưởng</h2>
     <ul id="tin-tuong"></ul>
+    <h2>Thống kê phản ứng với cảnh báo</h2>
+    <p class="ghi-chu">Chỉ lưu trên máy này và không ghi địa chỉ trang: tiện ích đếm số lần mỗi kiểu cảnh báo hiện ra, bạn đã làm theo
+      (rời trang, sang trang chính thức) hay vượt qua, và thời gian ra quyết định. Dùng cho khảo sát người dùng của nhóm nghiên cứu:
+      bấm "Xuất JSON" rồi gửi tệp nếu bạn đồng ý tham gia.</p>
+    <table id="thong-ke"></table>
+    <button id="xuat" type="button">Xuất JSON</button>
+    <button id="xoa-tk" type="button">Xóa thống kê</button>
   </body>
 </html>

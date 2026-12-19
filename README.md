@@ -50,7 +50,7 @@ npm run server      # máy chủ tùy chọn, cổng 8787
 
 Kiểm thử trong Chrome thật cần `npm install` và Chrome for Testing, chép `extension/` sang một đường dẫn chỉ có ký tự ASCII rồi chạy `EXT=<đường dẫn> npm run test:e2e`.
 
-Phát hành: đẩy tag `vX.Y.Z`, GitHub Actions sẽ đóng gói thư mục `extension/` thành file zip trong mục Releases.
+Phát hành: `npm run kiem-tra-phat-hanh` rồi `npm run dong-goi` tạo `dist/nckh-phishing-v<phiên bản>.zip` để tải lên Chrome Web Store; đẩy tag `vX.Y.Z` thì GitHub Actions tạo Release kèm tệp zip đó. Kế hoạch đưa ra thị trường và thông tin điền cửa hàng: [`docs/phat-hanh/`](docs/phat-hanh/ke-hoach-ra-thi-truong.md).
 
 ## Tài liệu
 

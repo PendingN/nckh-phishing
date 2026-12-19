@@ -2,42 +2,135 @@
 <html lang="vi">
   <head>
     <meta charset="utf-8">
-    <title>URL của tab</title>
+    <title>Kiểm tra trang</title>
+    <link rel="stylesheet" href="giao-dien.css">
     <style>
-      body {
-        width: 325px;
-        padding: 14px;
-        font: 14px/1.5 system-ui;
-        color: #16363c;
-      }
+      body { width: 360px; background: var(--nen); }
 
-      h1 {
-        font-size: 19px;
-      }
+      .dau-trang { display: flex; align-items: center; gap: 9px; padding: 10px 12px 8px 14px; }
+      .logo { width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; color: #fff;
+        background: linear-gradient(140deg, #24303f, #14171c); }
+      .logo svg { width: 16px; height: 16px; }
+      .ten { font-weight: 700; font-size: 14px; letter-spacing: -.01em; flex: 1; }
+      .ten small { display: block; font-weight: 500; font-size: 11px; color: var(--mo); letter-spacing: 0; margin-top: -2px; }
+      .nut-icon { width: 34px; height: 34px; border-radius: 10px; border: none; background: transparent; color: var(--phu);
+        display: grid; place-items: center; cursor: pointer; }
+      .nut-icon:hover { background: #e9ebf0; color: var(--muc); }
+      .nut-icon:focus-visible { outline: 3px solid #1a73e8; outline-offset: 1px; }
+      .nut-icon svg { width: 19px; height: 19px; }
 
-      #url {
-        overflow-wrap: anywhere;
-        background: #eef6f5;
-        padding: 10px;
-      }
+      main { padding: 0 10px 10px; display: grid; gap: 8px; }
 
-      dt {
-        font-weight: 600;
-      }
+      /* Thẻ kết luận: màu theo mức */
+      .ket-luan { --mau: var(--lam); --nhat: var(--lam-nhat);
+        background: var(--mat); border-radius: 18px; box-shadow: var(--bong); overflow: hidden; }
+      .ket-luan[data-muc="nguy-hiem"] { --mau: var(--do); --nhat: var(--do-nhat); }
+      .ket-luan[data-muc="dang-ngo"] { --mau: var(--cam); --nhat: var(--cam-nhat); }
+      .ket-luan[data-muc="chinh-chu"] { --mau: var(--la); --nhat: var(--la-nhat); }
+      .ket-luan[data-muc="cho"], .ket-luan[data-muc="ngoai"] { --mau: #5b6472; --nhat: #eef0f3; }
+      .dinh { padding: 14px 16px 12px; background: linear-gradient(180deg, var(--nhat), var(--mat)); }
+      .hang { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+      .huy-hieu { width: 38px; height: 38px; border-radius: 14px; display: grid; place-items: center; color: #fff; background: var(--mau);
+        box-shadow: 0 8px 18px -8px var(--mau); }
+      .huy-hieu svg { width: 22px; height: 22px; }
+      .nhan { display: inline-flex; align-items: center; height: 22px; padding: 0 9px; border-radius: 999px; font-size: 11px; font-weight: 700;
+        letter-spacing: .07em; text-transform: uppercase; color: var(--mau); background: var(--mat);
+        border: 1px solid color-mix(in srgb, var(--mau) 35%, transparent); }
+      h1 { margin: 0; font-size: 18px; line-height: 1.3; letter-spacing: -.01em; text-wrap: balance; }
+      .phu-de { margin: 4px 0 0; color: #3a414c; font-size: 13px; line-height: 1.5; }
 
-      dd {
-        margin: 0 0 5px;
-        overflow-wrap: anywhere;
-      }
+      .than { padding: 0 16px 14px; display: grid; gap: 9px; }
+      .o-dia-chi { border: 1px solid var(--vien); border-radius: 14px; overflow: hidden; }
+      .o-dia-chi > div { display: grid; grid-template-columns: 26px 1fr; gap: 10px; align-items: center; padding: 9px 12px; }
+      .o-dia-chi > div + div { border-top: 1px solid var(--vien); }
+      .o-dia-chi .n { display: block; font-size: 11.5px; color: var(--phu); }
+      .o-dia-chi .dau-hieu { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; color: #fff; background: #8b919c; }
+      .o-dia-chi .dau-hieu svg { width: 14px; height: 14px; stroke-width: 3; }
+      .o-dia-chi .sai { background: color-mix(in srgb, var(--nhat) 70%, #fff); }
+      .o-dia-chi .sai .dau-hieu { background: var(--mau); }
+      .o-dia-chi .dung { background: var(--la-nhat); }
+      .o-dia-chi .dung .dau-hieu { background: var(--la); }
+      .ket-luan[data-muc="chinh-chu"] .o-dia-chi > div:first-child .dau-hieu { background: var(--la); }
+
+      .ly-do { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+      .ly-do li { position: relative; padding-left: 18px; font-size: 13px; line-height: 1.5; }
+      .ly-do li::before { content: ""; position: absolute; left: 3px; top: .6em; width: 7px; height: 7px; border-radius: 50%; background: var(--mau); }
+
+      .hanh-dong { display: grid; gap: 8px; }
+      .hanh-dong:empty { display: none; }
+      .hanh-dong .nut { width: 100%; }
+
+      .ghi-chu { margin: 0; font-size: 12.5px; color: var(--phu); }
+
+      .meo { display: flex; gap: 9px; margin: 0; padding: 10px 12px; background: var(--lam-nhat); border-radius: 12px;
+        font-size: 12.5px; line-height: 1.5; color: #1f3b57; }
+      .meo svg { width: 18px; height: 18px; color: var(--lam); margin-top: 1px; }
+
+      .the { background: var(--mat); border-radius: 16px; box-shadow: var(--bong); }
+      .tuy-chon { display: flex; align-items: center; gap: 12px; padding: 11px 14px; cursor: pointer; }
+      .tuy-chon .nd { flex: 1; }
+      .tuy-chon b { display: block; font-size: 13.5px; }
+      .tuy-chon span.mo-ta { display: block; font-size: 12px; color: var(--phu); }
+
+      .ky-thuat { border-top: 1px solid var(--vien); }
+      details.ky-thuat > summary { padding: 11px 14px; font-weight: 600; font-size: 13px; color: var(--phu); }
+      .ky-thuat .noi-dung { padding: 0 14px 14px; font-size: 12.5px; color: #3a414c; display: grid; gap: 10px; }
+      .ky-thuat ul { margin: 0; padding-left: 18px; }
+      .ky-thuat dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; }
+      .ky-thuat dt { color: var(--phu); }
+      .ky-thuat dd { margin: 0; overflow-wrap: anywhere; font-family: var(--don); font-size: 12px; }
+      .ky-thuat .url { font-family: var(--don); font-size: 12px; background: var(--nen); padding: 8px 10px; border-radius: 10px; overflow-wrap: anywhere; }
+      #scan-result { margin: 0; white-space: pre-line; }
+      #scan-result:empty { display: none; }
+
+
+      .ket-luan, .the { animation: len .22s ease-out both; }
+      .the { animation-delay: .06s; }
+      @keyframes len { from { opacity: 0; transform: translateY(4px); } }
     </style>
+    <script src="giao-dien-canh-bao.js"></script>
     <script type="module" src="popup.js"></script>
   </head>
   <body>
-    <h1>URL của tab hiện tại</h1>
-    <p id="url">Đang đọc URL…</p>
-    <p id="verdict" role="status" style="font-weight:600"></p>
-    <dl id="features"></dl>
-    <button id="scan-form" type="button">Kiểm tra biểu mẫu</button>
-    <p id="scan-result" role="status" style="white-space: pre-line"></p>
+    <header class="dau-trang">
+      <div class="logo" id="logo"></div>
+      <div class="ten">NCKH Phishing<small id="phu-ten">Phân tích ngay trên máy bạn, không gửi đi đâu</small></div>
+      <button class="nut-icon" id="mo-cai-dat" type="button" title="Cài đặt" aria-label="Mở trang Cài đặt"></button>
+    </header>
+
+    <main>
+      <section class="ket-luan" id="ket-luan" data-muc="cho" aria-live="polite">
+        <div class="dinh">
+          <div class="hang"><div class="huy-hieu" id="huy-hieu"></div><span class="nhan" id="nhan">Đang kiểm tra</span></div>
+          <h1 id="tieu-de">Đang đọc trang…</h1>
+          <p class="phu-de" id="phu-de"></p>
+        </div>
+        <div class="than">
+          <div class="o-dia-chi" id="o-dia-chi" hidden></div>
+          <ul class="ly-do" id="ly-do" hidden></ul>
+          <div class="hanh-dong" id="hanh-dong"></div>
+          <p class="ghi-chu" id="ghi-chu" hidden></p>
+          <p class="meo" id="meo" hidden></p>
+        </div>
+      </section>
+
+      <section class="the">
+        <label class="tuy-chon">
+          <span class="nd"><b>Kiểm tra khi bôi đen</b><span class="mo-ta">Bôi đen một địa chỉ để kiểm tra nhanh.</span></span>
+          <span class="cong-tac"><input type="checkbox" id="kiem-tra-chon" role="switch"><span></span></span>
+        </label>
+        <details class="ky-thuat" id="ky-thuat">
+        <summary>Chi tiết kỹ thuật</summary>
+        <div class="noi-dung">
+          <div class="url" id="url">Đang đọc URL…</div>
+          <ul id="ly-do-goc" hidden></ul>
+          <dl id="features"></dl>
+          <div><button class="nut nut-phu nut-nho" id="scan-form" type="button">Kiểm tra biểu mẫu</button></div>
+          <p id="scan-result" role="status"></p>
+        </div>
+        </details>
+      </section>
+    </main>
+
   </body>
 </html>

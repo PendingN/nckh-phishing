@@ -33,32 +33,50 @@
   const CSS = `
     :host{all:initial}
     *{box-sizing:border-box}
-    .nut{position:absolute;display:flex;align-items:center;gap:6px;height:30px;padding:0 4px;border-radius:16px;cursor:pointer;
-      background:#fff;border:2px solid var(--mau);box-shadow:0 2px 10px rgba(0,0,0,.28);font:700 13px/1 system-ui,"Segoe UI",sans-serif;
-      color:var(--mau);pointer-events:auto;user-select:none;white-space:nowrap;transition:transform .12s}
-    .nut:hover{transform:scale(1.06)} .nut:focus-visible{outline:3px solid #1a73e8;outline-offset:2px}
-    .tron{width:20px;height:20px;border-radius:50%;background:var(--mau);color:#fff;display:flex;align-items:center;justify-content:center;font:800 13px/1 system-ui}
-    .nut .nhan{padding-right:6px}
+    svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+    .nut,.the{--chu:"NCKH Be Vietnam Pro","Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+      --don:ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,monospace;-webkit-font-smoothing:antialiased}
+    .nut{position:absolute;display:flex;align-items:center;gap:6px;height:32px;padding:0 5px;border-radius:999px;cursor:pointer;
+      background:#fff;border:1px solid color-mix(in srgb,var(--mau) 40%,#fff);box-shadow:0 6px 18px -6px rgba(0,0,0,.35),0 1px 3px rgba(0,0,0,.12);
+      font:700 13px/1 var(--chu);color:var(--mau);pointer-events:auto;user-select:none;white-space:nowrap;
+      transition:transform .12s,box-shadow .12s;animation:bat .16s cubic-bezier(.2,.9,.3,1.3)}
+    .nut:hover{transform:translateY(-1px);box-shadow:0 10px 22px -8px rgba(0,0,0,.4),0 1px 3px rgba(0,0,0,.12)}
+    .nut:focus-visible{outline:3px solid #1a73e8;outline-offset:2px}
+    .tron{width:22px;height:22px;border-radius:50%;background:var(--mau);color:#fff;display:flex;align-items:center;justify-content:center;font:800 13px/1 var(--chu)}
+    .nut .nhan{padding-right:7px}
     .dang .tron{animation:quay 1s linear infinite;background:conic-gradient(var(--mau) 0 70%,#d6dde6 70%)} .dang .tron b{display:none}
     @keyframes quay{to{transform:rotate(360deg)}}
-    .the{position:absolute;width:min(340px,calc(100vw - 16px));background:#fff;color:#1d1d1f;border-radius:12px;
-      border-top:6px solid var(--mau);box-shadow:0 10px 32px rgba(0,0,0,.33);padding:12px 14px 10px;pointer-events:auto;
-      font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-    .dau{display:flex;align-items:flex-start;gap:8px}
-    h2{flex:1;margin:0;font-size:16px;line-height:1.3;color:var(--mau)}
-    .x{flex:none;border:none;background:none;font:20px/1 system-ui;color:#666;cursor:pointer;padding:0 2px}
-    .dc{margin:8px 0 2px;padding:6px 8px;border-radius:8px;background:#f5f6f8;font:14px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-wrap:anywhere}
-    .dc .mo{color:#8a8a8a} .dc b{color:#000;font-size:16px}
-    .goi{margin:0 0 6px;font-size:12px;color:#666}
-    ul{margin:6px 0;padding-left:18px} li{margin:2px 0}
-    .that{margin:8px 0;padding:6px 8px;border-radius:8px;background:#edf7ed;font-size:13px}
-    .that b{font-family:ui-monospace,Menlo,Consolas,monospace}
-    .meo{margin:8px 0 4px;padding:6px 8px;background:#f1f5fb;border-radius:8px;font-size:13px;color:#1f3b57}
-    .khac{margin:8px 0 0;border-top:1px solid #eee;padding-top:6px;font-size:13px}
-    .khac div{display:flex;justify-content:space-between;gap:8px} .khac span:first-child{overflow-wrap:anywhere}
-    .chan{margin:8px 0 0;font-size:11px;color:#888}
-    @media (prefers-reduced-motion:reduce){.nut{transition:none}.dang .tron{animation:none}}
+    @keyframes bat{from{opacity:0;transform:scale(.7)}}
+    @keyframes noi{from{opacity:0;transform:translateY(6px)}}
+    .the{position:absolute;width:min(350px,calc(100vw - 16px));background:#fff;color:#14171c;border-radius:16px;
+      border:1px solid color-mix(in srgb,var(--mau) 26%,#fff);box-shadow:0 22px 50px -18px rgba(0,0,0,.45),0 5px 14px -8px rgba(0,0,0,.25);
+      padding:14px 16px 12px;pointer-events:auto;font:14px/1.5 var(--chu);animation:noi .18s ease-out}
+    .dau{display:flex;align-items:center;gap:10px}
+    .bt{flex:none;width:30px;height:30px;border-radius:10px;background:var(--mau);color:#fff;display:flex;align-items:center;justify-content:center}
+    .bt svg{width:17px;height:17px}
+    h2{flex:1;margin:0;font:700 15.5px/1.35 var(--chu);color:#14171c}
+    .x{flex:none;width:28px;height:28px;border:none;border-radius:8px;background:none;color:#5b6472;cursor:pointer;display:flex;align-items:center;justify-content:center}
+    .x:hover{background:#f1f2f5;color:#14171c} .x svg{width:16px;height:16px}
+    .x:focus-visible{outline:3px solid #1a73e8}
+    .dc{margin:10px 0 3px;padding:8px 10px;border-radius:11px;background:#f4f5f8;border:1px solid #e7e9ee;font:14px/1.4 var(--don);overflow-wrap:anywhere}
+    .dc .mo{color:#8b919c} .dc b{color:#000;font-size:16px}
+    .goi{margin:0 0 6px;font-size:12px;color:#5b6472}
+    ul{margin:6px 0;padding:0;list-style:none} li{position:relative;margin:5px 0;padding-left:17px;font-size:13.5px}
+    li::before{content:"";position:absolute;left:3px;top:.6em;width:6px;height:6px;border-radius:50%;background:var(--mau)}
+    .that{margin:8px 0;padding:8px 10px;border-radius:11px;background:#e8f4ea;font-size:13px;display:flex;gap:8px;align-items:center}
+    .that svg{width:16px;height:16px;color:#2e7d32}
+    .that b{font-family:var(--don)}
+    .meo{display:flex;gap:8px;margin:8px 0 4px;padding:8px 10px;background:#eaf1fb;border-radius:11px;font-size:12.5px;color:#1f3b57}
+    .meo svg{width:16px;height:16px;color:#1a5fb4;margin-top:1px}
+    .khac{margin:10px 0 0;border-top:1px solid #e7e9ee;padding-top:8px;font-size:13px}
+    .khac div{display:flex;justify-content:space-between;gap:8px;padding:2px 0} .khac span:first-child{overflow-wrap:anywhere;font-family:var(--don);font-size:12.5px}
+    .khac div:first-child span{font-family:var(--chu);color:#5b6472;font-size:12px}
+    .chan{display:flex;align-items:center;gap:5px;margin:10px 0 0;font-size:11px;color:#8b919c}
+    .chan svg{width:12px;height:12px}
+    @media (prefers-reduced-motion:reduce){.nut,.the{transition:none;animation:none}.dang .tron{animation:none}}
   `;
+  const BIEU_TUONG = { "nguy-hiem": "khien-than", "dang-ngo": "tam-giac", "thong-tin": "lien-ket", "chinh-chu": "khien-dung", "": "thong-tin" };
+  const hinh = (ten) => globalThis.NCKHGiaoDien?.bieuTuong(ten) ?? null;
 
   let goc = null, bong = null, nut = null, the = null, ketQua = null, vungHienTai = null, lanHoi = 0;
 
@@ -73,6 +91,7 @@
     bong = goc.attachShadow({ mode: "closed" });
     bong.append(el("style", { text: CSS }));
     document.documentElement.append(goc);
+    globalThis.NCKHGiaoDien?.napPhongChu();
   }
 
   const laTrongGoc = (e) => !!goc && e.composedPath().includes(goc);
@@ -184,16 +203,18 @@
     if (!k.muc) ghiChu = el("p", { class: "meo", text: "Tiện ích mới chỉ xem địa chỉ, chưa mở trang. Nếu địa chỉ đến từ tin nhắn hay cuộc gọi lạ, vẫn đừng nhập mật khẩu hay mã OTP." });
     else if (k.muc === "chinh-chu") ghiChu = el("p", { class: "meo", text: "Tên miền khớp danh sách địa chỉ chính thức của tiện ích. Vẫn nên tự gõ địa chỉ hoặc mở ứng dụng chính thức thay vì bấm link trong tin nhắn." });
     else if (td?.meo) ghiChu = el("p", { class: "meo", text: td.meo });
-    const that = td?.chinhChu ? el("div", { class: "that" }, `Trang thật của ${td.chinhChu.ten}: `, el("b", { text: td.chinhChu.mien })) : null;
+    ghiChu?.prepend(hinh("bong-den") ?? "");
+    const that = td?.chinhChu ? el("div", { class: "that" }, hinh("khien-dung"), el("span", {}, `Trang thật của ${td.chinhChu.ten}: `, el("b", { text: td.chinhChu.mien }))) : null;
     const khac = ketQua.length > 1 ? el("div", { class: "khac" }, el("div", {}, el("span", { text: "Địa chỉ khác trong đoạn đã chọn:" })),
       ketQua.slice(1).map((x) => el("div", {}, el("span", { text: x.host }), el("b", { style: `color:${MAU[x.muc ?? ""]}`, text: NHAN[x.muc] ?? (x.muc === "chinh-chu" ? "Chính thức" : x.muc === "thong-tin" ? "Lưu ý" : "Chưa thấy dấu hiệu") })))) : null;
     the = el("div", { class: "the", role: "dialog", "aria-label": tieuDe(k), style: `--mau:${mau}` },
-      el("div", { class: "dau" }, el("h2", { text: tieuDe(k) }), el("button", { class: "x", type: "button", "aria-label": "Đóng", text: "×" })),
+      el("div", { class: "dau" }, el("span", { class: "bt", "aria-hidden": "true" }, hinh(BIEU_TUONG[k.muc ?? ""] ?? "thong-tin")), el("h2", { text: tieuDe(k) }),
+        el("button", { class: "x", type: "button", "aria-label": "Đóng" }, hinh("sai") ?? "×")),
       diaChi(k.diaChi),
       el("p", { class: "goi", text: goiY }),
       lyDo?.length && k.muc !== "chinh-chu" ? el("ul", {}, lyDo.slice(0, 3).map((t) => el("li", { text: t }))) : null,
       that, ghiChu, khac,
-      el("p", { class: "chan", text: "Tiện ích chống lừa đảo NCKH · kiểm tra ngay trên máy, không gửi địa chỉ đi đâu." }));
+      el("p", { class: "chan" }, hinh("khien"), el("span", { text: "Tiện ích chống lừa đảo NCKH · kiểm tra ngay trên máy, không gửi địa chỉ đi đâu." })));
     the.querySelector(".x").addEventListener("click", (e) => { e.stopPropagation(); dong(); });
     the.addEventListener("mousedown", (e) => e.stopPropagation());
     bong.append(the);

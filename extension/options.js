@@ -1,6 +1,8 @@
 import { tomTatThongKe } from "./thong-ke.js";
 
 const $ = (id) => document.getElementById(id);
+// Biểu tượng dùng chung với cảnh báo (giao-dien-canh-bao.js).
+for (const o of document.querySelectorAll("[data-bt]")) o.append(globalThis.NCKHGiaoDien.bieuTuong(o.dataset.bt, "bt"));
 const chuanHoa = (u) => u.trim().replace(/\/+$/, "");
 
 async function nap() {
@@ -12,15 +14,15 @@ async function nap() {
 
   const ds = $("tin-tuong");
   ds.replaceChildren();
-  if (!tinTuong.length) ds.append(Object.assign(document.createElement("li"), { textContent: "Chưa có." }));
+  if (!tinTuong.length) ds.append(Object.assign(document.createElement("li"), { textContent: "Chưa có trang nào." }));
   for (const mien of tinTuong) {
     const li = document.createElement("li");
-    const nut = Object.assign(document.createElement("button"), { textContent: "Bỏ", type: "button" });
+    const nut = Object.assign(document.createElement("button"), { textContent: "Bỏ", type: "button", title: `Bỏ tin tưởng ${mien}` });
     nut.onclick = async () => {
       await chrome.storage.local.set({ tinTuong: tinTuong.filter((m) => m !== mien) });
       nap();
     };
-    li.append(`${mien} `, nut);
+    li.append(mien, nut);
     ds.append(li);
   }
 }

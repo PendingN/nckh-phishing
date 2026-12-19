@@ -35,8 +35,26 @@
     return Promise.all(cacAnchor.map(async (a) => { const k = khoa(a); if (ketQua.has(k)) return ketQua.get(k); await dangHoi.get(k); return ketQua.get(k) ?? { muc: null, lyDo: [] }; }));
   }
 
-  const MAU = { "nguy-hiem": "#b71c1c", "dang-ngo": "#e65100", "thong-tin": "#37474f" };
-  const NHAN = { "nguy-hiem": "NGUY HIỂM", "dang-ngo": "ĐÁNG NGỜ", "thong-tin": "LƯU Ý" };
+  const MAU = { "nguy-hiem": "#b3261e", "dang-ngo": "#b85600", "thong-tin": "#3c4a57" };
+  const NHAN = { "nguy-hiem": "Nguy hiểm", "dang-ngo": "Đáng ngờ", "thong-tin": "Lưu ý" };
+  const BIEU_TUONG = { "nguy-hiem": "khien-than", "dang-ngo": "tam-giac", "thong-tin": "lien-ket" };
+  const CSS_NHAN = `
+    *{box-sizing:border-box}
+    svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+    .n{font:13px/1.45 "NCKH Be Vietnam Pro","Be Vietnam Pro",system-ui,"Segoe UI",sans-serif;background:#fff;color:#14171c;
+      border:1px solid color-mix(in srgb,var(--mau) 28%,#fff);box-shadow:0 16px 40px -14px rgba(0,0,0,.4),0 4px 10px -6px rgba(0,0,0,.2);
+      padding:10px 12px;border-radius:14px;width:max-content;max-width:360px;animation:hien .14s ease-out;-webkit-font-smoothing:antialiased}
+    .h{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+    .i{width:24px;height:24px;border-radius:8px;background:var(--mau);color:#fff;display:flex;align-items:center;justify-content:center}
+    .i svg{width:15px;height:15px}
+    .p{font-weight:700;font-size:11px;line-height:1;letter-spacing:.07em;text-transform:uppercase;color:var(--mau)}
+    .l{color:#3a414c}
+    .d{margin-top:6px;padding:6px 8px;border-radius:9px;background:#f4f5f8;font:12.5px/1.4 ui-monospace,"Cascadia Mono",Menlo,Consolas,monospace;overflow-wrap:anywhere}
+    .d .mo{color:#8b919c} .d b{color:#000;font-size:13.5px} .d .k{font:600 11px/1 system-ui,sans-serif;color:#5b6472;display:block;margin-bottom:3px}
+    @keyframes hien{from{opacity:0;transform:translateY(3px)}}
+    @media (prefers-reduced-motion:reduce){.n{animation:none}}
+  `;
+  const taoEl = (tag, lop, chu) => { const e = document.createElement(tag); if (lop) e.className = lop; if (chu != null) e.textContent = chu; return e; };
 
   // ---- Nhãn khi di chuột ----
   let nhan = null;
@@ -49,14 +67,32 @@
     goc.id = "nckh-link-nhan";
     goc.style.cssText = "all:initial;position:fixed;z-index:2147483647;pointer-events:none;";
     const bong = goc.attachShadow({ mode: "closed" });
-    bong.innerHTML = `<style>.n{font:13px/1.4 system-ui,sans-serif;background:#fff;color:#222;border-left:5px solid ${MAU[muc]};box-shadow:0 4px 16px rgba(0,0,0,.3);padding:8px 10px;border-radius:6px;max-width:360px}b{color:${MAU[muc]}}.d{color:#555;overflow-wrap:anywhere}</style><div class="n"><b id="m"></b><div id="l"></div><div class="d" id="d"></div></div>`;
-    bong.getElementById("m").textContent = kq.muc ? `${NHAN[muc]}` : "Đích thật của liên kết";
-    bong.getElementById("l").textContent = kq.td?.lyDo?.[0] ?? kq.lyDo?.[0] ?? "";
-    if (kq.dich) bong.getElementById("d").textContent = `Đi tới: ${kq.mienDich ?? ""} · ${kq.dich.slice(0, 90)}`;
-    const r = a.getBoundingClientRect();
-    goc.style.left = `${Math.max(4, Math.min(r.left, innerWidth - 380))}px`;
-    goc.style.top = `${r.bottom + 6 > innerHeight - 90 ? Math.max(4, r.top - 90) : r.bottom + 6}px`;
+    const ui = globalThis.NCKHGiaoDien;
+    ui?.napPhongChu();
+    const the = taoEl("div", "n");
+    the.style.setProperty("--mau", MAU[muc]);
+    const dau = taoEl("div", "h");
+    const i = taoEl("span", "i");
+    if (ui) i.append(ui.bieuTuong(kq.muc ? BIEU_TUONG[muc] : "lien-ket"));
+    dau.append(i, taoEl("span", "p", kq.muc ? NHAN[muc] : "Đích thật của liên kết"));
+    the.append(dau);
+    const ly = kq.td?.lyDo?.[0] ?? kq.lyDo?.[0] ?? "";
+    if (ly) the.append(taoEl("div", "l", ly));
+    if (kq.dich) {
+      // Tên miền đích in đậm, phần đứng trước in mờ (cùng cách hiển thị với hộp cảnh báo).
+      const dc = kq.td?.diaChi;
+      const d = taoEl("div", "d");
+      d.append(taoEl("span", "k", "Bấm vào sẽ đi tới"));
+      if (dc?.mien) { if (dc.truoc) d.append(taoEl("span", "mo", dc.truoc)); d.append(taoEl("b", "", dc.mien)); }
+      else d.append(taoEl("b", "", kq.mienDich ?? ""), taoEl("span", "mo", ` · ${kq.dich.slice(0, 80)}`));
+      the.append(d);
+    }
+    bong.append(Object.assign(document.createElement("style"), { textContent: CSS_NHAN }), the);
     document.documentElement.append(goc);
+    const r = a.getBoundingClientRect();
+    const h = the.offsetHeight || 90;
+    goc.style.left = `${Math.max(4, Math.min(r.left, innerWidth - Math.min(the.offsetWidth, 360) - 8))}px`;
+    goc.style.top = `${r.bottom + 8 + h > innerHeight - 4 ? Math.max(4, r.top - 8 - h) : r.bottom + 8}px`;
     nhan = goc;
   }
 
@@ -73,7 +109,8 @@
   function danhDau(a, kq) {
     if (kq.muc !== "nguy-hiem" && kq.muc !== "dang-ngo") return;
     a.style.setProperty("outline", `2px solid ${MAU[kq.muc]}`, "important");
-    a.style.setProperty("outline-offset", "1px", "important");
+    a.style.setProperty("outline-offset", "2px", "important");
+    a.style.setProperty("border-radius", "3px", "important");
     a.dataset.nckhMuc = kq.muc;
   }
   let hen = null;

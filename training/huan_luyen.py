@@ -21,7 +21,9 @@ def opt(name, default):
     return default
 CHI_CO_O = '--chi-trang-co-o' in args
 if CHI_CO_O: args.remove('--chi-trang-co-o')
-N_CAY = int(opt('--cay', '300')); DO_SAU = int(opt('--do-sau', '4'))
+DUNG_HGB = '--hgb' in args
+if DUNG_HGB: args.remove('--hgb')
+N_CAY = int(opt('--cay', '300')); DO_SAU = int(opt('--do-sau', '4')); TOC_DO = float(opt('--toc-do-hoc', '0.1'))
 LA_TOI_THIEU = int(opt('--la', '50'))          # số mẫu tối thiểu mỗi lá của GBDT
 BIT_TU_NGU = int(opt('--bit-tu-ngu', '18'))   # số ô băm của mô hình từ ngữ = 2^BIT; 0 = tắt
 C_TU_NGU = float(opt('--c-tu-ngu', '0.3'))     # độ mạnh điều chuẩn L1 (nhỏ = thưa hơn)
@@ -89,8 +91,13 @@ def lr_oof(R):
 def XX(R, diem):
     return np.hstack([X(R), np.asarray(diem, np.float32)[:, None]]) if DUNG_TU_NGU else X(R)
 def mk():
+    if DUNG_HGB:
+        # HistGradientBoosting: nhanh hơn nhiều (đa luồng), cho phép nhiều cây hơn; xuất cùng định dạng cây như GBDT.
+        from sklearn.ensemble import HistGradientBoostingClassifier
+        return HistGradientBoostingClassifier(max_iter=N_CAY, learning_rate=TOC_DO, max_leaf_nodes=2 ** DO_SAU,
+                                              min_samples_leaf=LA_TOI_THIEU, l2_regularization=1.0, early_stopping=False, random_state=0)
     # min_samples_leaf: không cho lá chỉ chứa vài mẫu (trang trùng kit có cùng điểm từ ngữ tạo lá cực trị, gây báo nhầm 100%).
-    return GradientBoostingClassifier(n_estimators=N_CAY, max_depth=DO_SAU, learning_rate=0.1, subsample=0.8,
+    return GradientBoostingClassifier(n_estimators=N_CAY, max_depth=DO_SAU, learning_rate=TOC_DO, subsample=0.8,
                                       min_samples_leaf=LA_TOI_THIEU, random_state=0)
 
 tr = sorted(tr, key=lambda r: r['date']); k = int(len(tr) * 0.7)
@@ -132,15 +139,34 @@ for fpr in (0.002, 0.001, 0.0005, 0.0002, 0.0001):
 np.save(os.path.join(THU_MUC_RA, 'test_diem.npy'), np.vstack([yt, st]))
 print(json.dumps(res, indent=1, ensure_ascii=False), flush=True)
 
-trees = []
-for est in gb.estimators_[:, 0]:
-    t = est.tree_
-    trees.append({'f': [int(x) for x in t.feature], 't': [round(float(x), 6) for x in t.threshold],
-                  'l': [int(x) for x in t.children_left], 'r': [int(x) for x in t.children_right],
-                  'v': [round(float(x[0][0]), 6) for x in t.value]})
-prior = float(np.mean(y(tr))); init = float(np.log(prior / (1 - prior)))
+def cay_gbdt(gb):
+    ra = []
+    for est in gb.estimators_[:, 0]:
+        t = est.tree_
+        ra.append({'f': [int(x) for x in t.feature], 't': [round(float(x), 6) for x in t.threshold],
+                   'l': [int(x) for x in t.children_left], 'r': [int(x) for x in t.children_right],
+                   'v': [round(float(x[0][0]), 6) for x in t.value]})
+    return ra
+def cay_hgb(gb):
+    """Cây của HistGradientBoosting: giá trị lá đã nhân learning rate, nên xuất với toc_do_hoc = 1."""
+    ra = []
+    for (pred,) in gb._predictors:
+        n = pred.nodes
+        la = n['is_leaf'].astype(bool)
+        ra.append({'f': [-2 if la[i] else int(n['feature_idx'][i]) for i in range(len(n))],
+                   # Không làm tròn ngưỡng: HGB chia theo bin nên giá trị sát ngưỡng rất hay gặp.
+                   't': [-2.0 if la[i] else float(n['num_threshold'][i]) for i in range(len(n))],
+                   'l': [-1 if la[i] else int(n['left'][i]) for i in range(len(n))],
+                   'r': [-1 if la[i] else int(n['right'][i]) for i in range(len(n))],
+                   'v': [round(float(n['value'][i]), 8) if la[i] else 0.0 for i in range(len(n))]})
+    return ra
+trees = cay_hgb(gb) if DUNG_HGB else cay_gbdt(gb)
+if DUNG_HGB:
+    init = float(gb._baseline_prediction.ravel()[0]); TOC_DO_XUAT = 1.0
+else:
+    prior = float(np.mean(y(tr))); init = float(np.log(prior / (1 - prior))); TOC_DO_XUAT = TOC_DO
 ten_mh = names + (['m_tu_ngu'] if DUNG_TU_NGU else [])
-model = {'loai': 'gbdt', 'ten_dac_trung': ten_mh, 'khoi_tao': init, 'toc_do_hoc': 0.1, 'cay': trees,
+model = {'loai': 'gbdt', 'ten_dac_trung': ten_mh, 'khoi_tao': init, 'toc_do_hoc': TOC_DO_XUAT, 'cay': trees,
          'nguong_dang_ngo': nguong['dang_ngo'], 'nguong_nguy_hiem': nguong['nguy_hiem'],
          'nguong_ghi_chu': f'chọn trên validation theo thời gian (30% mẫu train mới nhất, host chưa thấy): đáng ngờ ở FPR {FPR_DANG_NGO:.2%}, nguy hiểm ở FPR 0,01%',
          'pham_vi': 'trang có ô nhạy cảm' if CHI_CO_O else 'mọi trang',
@@ -157,5 +183,7 @@ idx = np.random.RandomState(0).choice(len(te), 200, replace=False)
 Xp = XX([te[i] for i in idx], None if d_te is None else d_te[idx])
 json.dump([{'x': [float(v) for v in Xp[j]], 'tok': [int(v) for v in te[idx[j]]['tok']], 'raw': float(gb.decision_function(Xp[j:j + 1])[0]), 'p': float(gb.predict_proba(Xp[j:j + 1])[0, 1])} for j in range(len(idx))],
           open(os.path.join(THU_MUC_RA, 'parity.json'), 'w'))
-imp = sorted(zip(gb.feature_importances_, ten_mh), reverse=True)[:20]
-print('top đặc trưng:', [(n, round(float(v), 3)) for v, n in imp])
+if not DUNG_HGB:
+    imp = sorted(zip(gb.feature_importances_, ten_mh), reverse=True)[:20]
+    print('top đặc trưng:', [(n, round(float(v), 3)) for v, n in imp])
+print('top đặc trưng: xong')

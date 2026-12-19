@@ -1,6 +1,6 @@
 # NCKH Phishing: cảnh báo trang đăng nhập giả mạo
 
-[![Kiểm thử](https://github.com/PendingN/phishing-nckh/actions/workflows/test.yml/badge.svg)](https://github.com/PendingN/phishing-nckh/actions/workflows/test.yml)
+[![Kiểm thử](https://github.com/PendingN/nckh-phishing/actions/workflows/test.yml/badge.svg)](https://github.com/PendingN/nckh-phishing/actions/workflows/test.yml)
 
 Đề tài nghiên cứu khoa học sinh viên: tiện ích Chrome cảnh báo người dùng **trước khi nhập mật khẩu hoặc OTP vào trang đăng nhập giả mạo**, tập trung vào ngân hàng, ví điện tử, VNeID và dịch vụ công Việt Nam. Mọi phân tích chạy trên máy người dùng, không gửi dữ liệu duyệt web ra ngoài.
 
@@ -10,7 +10,7 @@
 
 1. **Trước khi tải trang:** chặn tên miền trong danh sách ChongLuaDao (`declarativeNetRequest`) và tên miền nhái thương hiệu (`vietcornbank.com.vn`, `m0mo.vn`, IDN giống chữ...).
 2. **Khi thấy liên kết:** giải link bọc (Google, Facebook, Outlook SafeLinks...) để lấy đích thật, khoanh đỏ và chặn bấm link nguy hiểm.
-3. **Khi bấm vào ô mật khẩu/OTP:** so thương hiệu trang tự nhận với tên miền đăng ký, phân tích hành vi trang (gửi dữ liệu qua Telegram/Discord, mồi nhử ví crypto...) và mô hình GBDT nhỏ. Hai mức cảnh báo: "đáng ngờ" và "nguy hiểm".
+3. **Khi mở trang:** mô hình học máy (mô hình từ ngữ + cây tăng cường) chấm mọi trang; trang có ô mật khẩu/OTP còn được so thương hiệu tự nhận với tên miền đăng ký và phân tích hành vi (gửi dữ liệu qua Telegram/Discord, mồi nhử ví crypto...). Hai mức cảnh báo: "đáng ngờ" và "nguy hiểm".
 
 ## Cài nhanh
 
@@ -54,6 +54,7 @@ Phát hành: đẩy tag `vX.Y.Z`, GitHub Actions sẽ đóng gói thư mục `ex
 
 ## Tài liệu
 
+- [Tổng hợp các phương pháp đã làm và hiệu quả](docs/tong-hop-phuong-phap.md)
 - [Hướng dẫn demo và hạn chế đã biết](docs/huong-dan-demo.md)
 - [Đặc tả đặc trưng hành vi và kết quả kiểm chứng](docs/dac-trung-hanh-vi.md)
 - [Dữ liệu](data/README.md) · [Huấn luyện](training/README.md) · [Máy chủ](server/README.md)

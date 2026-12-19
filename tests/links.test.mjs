@@ -47,3 +47,25 @@ test("typosquat: miền chính chủ và miền thường không bị báo", () 
 test("typosquat: tên thương hiệu ghép lỏng thì chỉ đáng ngờ", () => {
   assert.equal(muc("apple-tree.com"), "dang-ngo");
 });
+
+// ---- Kiểm tra khi bôi đen (chon-lien-ket.js) ----
+const chon = (s) => L.diaChiTrongVungChon(s);
+test("bôi đen: tìm tên miền trần, kể cả khi bị xuống dòng ở dấu gạch", () => {
+  assert.deepEqual(chon("vietcombank.vn-sc.localhost").map((x) => x.host), ["vietcombank.vn-sc.localhost"]);
+  assert.deepEqual(chon("vietcombank.vn-\nsc.localhost").map((x) => x.host), ["vietcombank.vn-sc.localhost"]);
+  assert.deepEqual(chon("Truy cập vpbank.vn-sc.top/login, để mở khóa.").map((x) => x.url), ["http://vpbank.vn-sc.top/login"]);
+});
+test("bôi đen: địa chỉ đầy đủ, kiểu viết vô hiệu hóa và ký tự @ đánh lừa", () => {
+  assert.equal(chon("Vào https://vpbank.vn-sc.top/a?b=1 ngay!")[0].url, "https://vpbank.vn-sc.top/a?b=1");
+  assert.equal(chon("hxxps://vietcombank[.]vn-sc[.]top/x")[0].host, "vietcombank.vn-sc.top");
+  assert.equal(chon("http://vietcombank.com.vn@evil.top/")[0].host, "evil.top");
+});
+test("bôi đen: email lấy tên miền gửi thư, tối đa 3 địa chỉ, không trùng", () => {
+  const e = chon("Liên hệ cskh@vietc0mbank.com");
+  assert.equal(e[0].kieu, "email"); assert.equal(e[0].host, "vietc0mbank.com");
+  assert.equal(chon("a.com b.com c.com d.com a.com").length, 3);
+  assert.equal(chon("momo.vn momo.vn").length, 1);
+});
+test("bôi đen: chữ thường, số, đường dẫn tệp không bị coi là địa chỉ", () => {
+  for (const s of ["Bấm vào đây để xác minh", "1.5 triệu đồng", "e.g. abc", "C:\\Users\\a.txt", "xem README.md", "mailto:a", "v1.2.3"]) assert.deepEqual(chon(s), [], s);
+});

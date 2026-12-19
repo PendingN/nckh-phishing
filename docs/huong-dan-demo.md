@@ -18,10 +18,13 @@ Mở http://localhost:8080 (cần Node 20 trở lên). Trang liệt kê 8 kịch
 
 Ảnh chụp kết quả thật nằm ở `docs/images/demo/`. Kết quả mong đợi (v0.10): 7 kịch bản đầu cảnh báo (2 trang giả bị chặn trước khi tải, 4 "nguy hiểm", 1 "đáng ngờ"), kịch bản thư giả lập hiện nhãn và chặn khi bấm (và từ v0.10 có thêm banner "đáng ngờ" ngay khi mở vì là giao diện Gmail trên miền lạ), kịch bản cuối (blog đăng nhập bình thường) **không** cảnh báo.
 
-## 3. Ba lớp bảo vệ
+## 3. Các lớp bảo vệ
 
 1. **Trước khi tải trang.** Tên miền trong danh sách ChongLuaDao bị chặn ngay bằng `declarativeNetRequest` (14 luật cho 34.352 tên miền, chuyển sang trang cảnh báo của tiện ích). Ngoài ra, tên miền **nhái thương hiệu** (`vietcornbank.com.vn`, `vietcombank.vn-sc.top`, `m0mo.vn`, tên miền IDN giống chữ...) bị chặn khi bắt đầu điều hướng. Trang cảnh báo có nút "Quay lại nơi an toàn" và "Tôi hiểu rủi ro, vẫn truy cập" (cho phép miền đó đến hết phiên trình duyệt).
 2. **Khi thấy liên kết** (Gmail, Zalo web, Facebook, trang bất kỳ). Tiện ích giải các liên kết bọc (`google.com/url?q=`, `l.facebook.com/l.php?u=`, Outlook SafeLinks, Proofpoint...) để lấy **đích thật**, rồi kiểm tra đích bằng danh sách chặn, tên miền nhái và so chữ hiển thị với đích (chữ ghi `vietcombank.com.vn` nhưng link đi nơi khác là nguy hiểm). Link nguy hiểm được khoanh đỏ ngay khi hiện trên màn hình, rê chuột hiện nhãn kèm đích thật, bấm vào thì bị chặn bằng hộp thoại. Link rút gọn (bit.ly...) chỉ hiện "lưu ý" vì chưa biết đích.
+   **Khi bôi đen một địa chỉ** (v0.12, giống nút dịch nhanh của Google Dịch). Trên bất kỳ trang nào, bôi đen một địa chỉ web, tên miền hay email (kể cả chữ thường không phải link, ví dụ tin nhắn "truy cập vietcombank.vn-sc.top để mở khóa", hay kiểu viết `vpbank[.]vn-sc[.]top`): một nút tròn hiện ngay cạnh vùng chọn, màu đỏ "Nguy hiểm", cam "Đáng ngờ", xanh lá "✓" (đúng tên miền chính thức trong `brands.json`) hoặc xanh dương "i" (chưa thấy dấu hiệu, không có nghĩa là an toàn). Bấm vào nút để xem thẻ giải thích: tên miền với phần quyết định chủ sở hữu in đậm, lý do bằng lời thường, trang thật của thương hiệu bị giả. Bôi đen email thì kiểm tra tên miền gửi thư (phần sau @); bôi đen chữ của một liên kết thì kiểm tra cả đích thật của liên kết đó. Chữ trong ô nhập và ô soạn thảo không bao giờ được đọc. Tắt được ở trang Cài đặt. Thử ở kịch bản 8 (mục "Bôi đen để kiểm tra") hoặc ngay trên trang chỉ mục demo.
+
+   ![Bôi đen chữ vietcombank.vn-sc.localhost trên trang chỉ mục demo](images/demo/chon-nguy-hiem.png)
 3. **Khi mở trang.** Từ v0.10 mô hình học máy chấm **mọi trang** (không chỉ trang có ô mật khẩu/OTP). Trang có ô nhạy cảm: cảnh báo khi bấm vào ô nhập. Trang không có ô nhạy cảm nhưng mô hình đánh giá là lừa đảo (trang thu email, mồi nhử, trang trung gian): cảnh báo ngay khi mở.
 
 ## 4. Các mức cảnh báo
@@ -51,7 +54,7 @@ Xem [`server/README.md`](../server/README.md). Bật trong Cài đặt tiện í
 npm test
 ```
 
-Giao diện cảnh báo v0.11: `npm run test:e2e:canh-bao` (27 kiểm tra trong Chrome thật). Đã kiểm tra tự động trong Chrome thật bằng `tests/e2e/kiem-tra-tu-dong.mjs` (8/8 kịch bản trang) và `tests/e2e/kiem-tra-truoc-khi-tai.mjs` (chặn trước khi tải và kiểm tra liên kết).
+Giao diện cảnh báo v0.11: `npm run test:e2e:canh-bao` (27 kiểm tra trong Chrome thật). Kiểm tra khi bôi đen (v0.12): `npm run test:e2e:chon` (40 kiểm tra: bôi đen bằng chuột thật, màu nút, nội dung thẻ, không thuật ngữ, Esc/bấm ra ngoài để đóng, không đọc chữ trong ô nhập). Đã kiểm tra tự động trong Chrome thật bằng `tests/e2e/kiem-tra-tu-dong.mjs` (8/8 kịch bản trang) và `tests/e2e/kiem-tra-truoc-khi-tai.mjs` (chặn trước khi tải và kiểm tra liên kết).
 
 ## 7. Điều cần biết trước khi dùng thật
 

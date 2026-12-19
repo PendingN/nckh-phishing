@@ -48,6 +48,9 @@ const hostTrain = new Set();
 for (const f of tep.filter((f) => f.startsWith("train-"))) for await (const r of docDong(join(thuMuc, f))) hostTrain.add(host(r.url));
 
 const thay = new Set();
+// --loc-url <tệp>: chỉ chấm các URL có trong tệp (mỗi dòng một URL), để so hai phiên bản trên cùng một tập trang.
+const duongLoc = lay("--loc-url", null);
+const locUrl = duongLoc ? new Set(readFileSync(duongLoc, "utf8").split("\n").filter(Boolean)) : null;
 const duongXuat = lay("--xuat", null); // ghi kết quả từng trang (JSONL) để phân tích chính sách ngưỡng
 const xuat = duongXuat ? [] : null;
 const kq = { phish: { n: 0, canhBao: 0, nguyHiem: 0, coO: 0, canhBaoCoO: 0 }, benign: { n: 0, canhBao: 0, nguyHiem: 0, coO: 0, canhBaoCoO: 0 } };
@@ -55,6 +58,7 @@ const baoNham = [];
 for (const f of tep.filter((f) => f.startsWith("test-"))) {
   for await (const r of docDong(join(thuMuc, f))) {
     if (thay.has(r.sha) || hostTrain.has(host(r.url))) continue;
+    if (locUrl && !locUrl.has(r.url)) continue;
     thay.add(r.sha);
     const tt = r.tt;
     const coO = tt.truongNhay.length > 0;

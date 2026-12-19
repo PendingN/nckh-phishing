@@ -1,10 +1,10 @@
-import { danhGia, MUC, mienDangKy } from "./detect.js";
+import { danhGia, MUC, mienDangKy, laTenMienCongKhai } from "./detect.js";
 import { nap, tra } from "./blocklist.js";
 import { diemUrl } from "./urlScore.js";
 import { napMoHinh, chamDiem } from "./model.js";
 import "./links.js";
 import { taoBoPhatHien } from "./typosquat.js";
-import { soanThongDiep } from "./thong-diep.js";
+import { soanThongDiep, tachDiaChi } from "./thong-diep.js";
 import { capNhatThongKe } from "./thong-ke.js";
 
 const NGUON_DS = "https://raw.githubusercontent.com/elliotwutingfeng/ChongLuaDao-Phishing-Blocklist/main/urls.txt";
@@ -60,6 +60,39 @@ export async function danhGiaLienKet({ href, vanBan, nen }) {
   // Lời cảnh báo dễ hiểu cho nhãn khi rê chuột và hộp chặn khi bấm.
   if (kq.muc) kq.td = soanThongDiep(kq, { url: g.dich, nguon: "lien-ket", cauHinh: await layCauHinh() });
   return kq;
+}
+
+// Kiểm tra chữ người dùng bôi đen (chon-lien-ket.js): các địa chỉ/tên miền/email tìm thấy trong chữ, và liên kết
+// chứa vùng chọn (nếu có). Chỉ xem địa chỉ, không tải trang đích. Mức "chinh-chu" = đúng miền chính thức trong brands.json.
+export async function kiemTraVungChon({ cacUrl = [], lienKet = null } = {}) {
+  const cauHinh = await layCauHinh();
+  const dsHieu = [...cauHinh.thuongHieu, ...(cauHinh.thuongHieuToanCau ?? [])];
+  const ra = [];
+  const them = async (url, r, goc) => {
+    const host = new URL(url).hostname;
+    const mien = mienDangKy(host);
+    const hieu = dsHieu.find((h) => h.mien.includes(mien));
+    const muc = r.muc ?? (hieu ? "chinh-chu" : null);
+    const kq = { ...goc, url, host, diaChi: tachDiaChi(host), muc, lyDo: r.lyDo ?? [], chinhChu: !r.muc && hieu ? hieu.ten : null, dich: r.dich ?? null, boc: !!r.boc };
+    if (r.muc) kq.td = r.td ?? soanThongDiep({ ...r, dich: url }, { url, nguon: "lien-ket", cauHinh });
+    ra.push(kq);
+  };
+  for (const c of cacUrl.slice(0, 3)) {
+    let u;
+    try { u = new URL(c.url); } catch { continue; }
+    if (!/^https?:$/.test(u.protocol) || !laTenMienCongKhai(u.hostname)) continue;
+    await them(u.href, await danhGiaUrlDich(u.href), { chu: String(c.chu ?? "").slice(0, 200), kieu: c.kieu === "email" ? "email" : "dia-chi" });
+  }
+  if (lienKet?.href) {
+    const r = await danhGiaLienKet(lienKet);
+    // Bỏ qua nếu liên kết đi đúng tới địa chỉ đã có trong chữ được chọn và không thêm cảnh báo nào mới.
+    const trung = r.dich && ra.find((x) => x.host === new URL(r.dich).hostname);
+    if (r.dich && !(trung && (!r.muc || trung.muc === r.muc))) {
+      await them(r.dich, r, { chu: String(lienKet.vanBan ?? "").slice(0, 200), kieu: "lien-ket" });
+    }
+  }
+  const BAC = { "nguy-hiem": 4, "dang-ngo": 3, "thong-tin": 2, "chinh-chu": 1 };
+  return ra.sort((a, b) => (BAC[b.muc] ?? 0) - (BAC[a.muc] ?? 0));
 }
 
 let moHinhPromise;
@@ -293,6 +326,10 @@ chrome.runtime.onMessage.addListener((tin, nguoiGui, guiLai) => {
       return kq;
     })().then(guiLai, () => guiLai([]));
     return true; // trả lời bất đồng bộ
+  }
+  if (tin?.loai === "kiem-tra-chon") {
+    kiemTraVungChon(tin).then(guiLai, () => guiLai([]));
+    return true;
   }
   if (tin?.loai === "giai-thich") {
     danhGiaUrlDich(tin.url).then(guiLai, () => guiLai(null));

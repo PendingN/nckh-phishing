@@ -1,6 +1,6 @@
 {
   "name": "nckh-phishing",
-  "version": "0.11.0",
+  "version": "0.12.0",
   "private": true,
   "description": "Tiện ích Chrome cảnh báo trang đăng nhập giả mạo (ngân hàng, ví điện tử, dịch vụ công Việt Nam)",
   "type": "module",
@@ -12,7 +12,8 @@
     "demo": "node demo/serve.mjs",
     "server": "node server/server.mjs",
     "test:e2e": "node tests/e2e/kiem-tra-truoc-khi-tai.mjs",
-    "test:e2e:canh-bao": "node tests/e2e/kiem-tra-canh-bao.mjs"
+    "test:e2e:canh-bao": "node tests/e2e/kiem-tra-canh-bao.mjs",
+    "test:e2e:chon": "node tests/e2e/kiem-tra-chon.mjs"
   },
   "devDependencies": {
     "puppeteer-core": "^24.0.0"

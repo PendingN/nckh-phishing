@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { danhGia, MUC } from "../extension/detect.js";
+import { danhGia, MUC, laTenMienCongKhai } from "../extension/detect.js";
 
 const d = JSON.parse(readFileSync(new URL("../extension/brands.json", import.meta.url), "utf8"));
 const cauHinh = { thuongHieu: d.thuongHieu, congThanhToan: d.congThanhToan };
@@ -32,4 +32,9 @@ test("trang không liên quan thương hiệu -> an toàn", () => {
 });
 test("không khớp nhầm 'momo' trong từ khác", () => {
   assert.equal(chay("https://a.example.com/", { truongNhay: ["mat-khau"], title: "Momotaro Shop" }), MUC.AN_TOAN);
+});
+
+test("tên miền thật để kiểm tra khi bôi đen: đuôi phải có trong danh sách hậu tố công khai", () => {
+  for (const h of ["vietcombank.com.vn", "vn-sc.top", "foo.pages.dev", "192.168.1.1", "vietcombank.vn-sc.localhost", "xn--vitcombank-n7a.com"]) assert.ok(laTenMienCongKhai(h), h);
+  for (const h of ["features.js", "node.js", "e.g", "vn", "", "a..b"]) assert.ok(!laTenMienCongKhai(h), h);
 });

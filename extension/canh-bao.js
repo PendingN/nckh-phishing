@@ -17,11 +17,12 @@ function duPhong() {
   const kq = await gui({ loai: "thong-diep-truoc-khi-tai", url: dich });
   if (!kq?.td || !globalThis.NCKHGiaoDien) return duPhong();
   const { td, bienThe } = kq;
+  document.getElementById("logo")?.append(globalThis.NCKHGiaoDien.bieuTuong("khien", "bt"));
   document.title = td.tieuDe;
   const muc = td.muc === "dang-ngo" ? "dang-ngo" : "nguy-hiem";
   const ghi = (hanhDong, ms) => gui({ loai: "thong-ke", beMat: "trang-chan", muc, hanhDong, ms });
   globalThis.NCKHGiaoDien.hopThoai({
-    td, bienThe, mienGo: td.diaChi.mien, nhanDiaChi: "Địa chỉ bị chặn", nhanVuot: "Tôi hiểu rủi ro, vẫn truy cập",
+    td, bienThe, mienGo: td.diaChi.mien, nhanDiaChi: "Địa chỉ bị chặn", nhanVuot: "Tôi hiểu rủi ro, vẫn truy cập", trangChan: true,
     onHanhDong: async (hanhDong, ms) => {
       await ghi(hanhDong, ms);
       if (hanhDong === "roi-di") await gui({ loai: "roi-trang" });

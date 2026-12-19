@@ -2,41 +2,114 @@
 <html lang="vi">
   <head>
     <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Cài đặt NCKH Phishing</title>
+    <link rel="stylesheet" href="giao-dien.css">
     <style>
-      body { font: 14px/1.5 system-ui; max-width: 560px; margin: 24px auto; color: #16363c; }
-      label { display: block; margin: 12px 0 4px; font-weight: 600; }
-      input[type=text], input[type=password] { width: 100%; padding: 6px; box-sizing: border-box; }
-      .ghi-chu { color: #555; font-size: 13px; }
-      button { margin-top: 14px; padding: 7px 14px; }
-      table { border-collapse: collapse; font-size: 13px; margin-top: 8px; }
-      td, th { border: 1px solid #ccd; padding: 4px 6px; text-align: left; }
+      body { font-size: 14.5px; }
+      .khung { max-width: 720px; margin: 0 auto; padding: 32px 20px 56px; }
+      .dau-trang { display: flex; align-items: center; gap: 14px; margin-bottom: 26px; }
+      .logo { width: 48px; height: 48px; border-radius: 15px; display: grid; place-items: center; color: #fff;
+        background: linear-gradient(140deg, #24303f, #14171c); box-shadow: 0 10px 24px -12px rgba(20, 23, 28, .6); }
+      .logo svg { width: 26px; height: 26px; }
+      h1 { margin: 0; font-size: 26px; letter-spacing: -.02em; line-height: 1.2; }
+      .dau-trang p { margin: 2px 0 0; color: var(--phu); }
+
+      .the { background: var(--mat); border-radius: 20px; box-shadow: var(--bong); padding: 20px 22px; margin-bottom: 14px; }
+      .the h2 { display: flex; align-items: center; gap: 10px; margin: 0 0 6px; font-size: 16.5px; letter-spacing: -.01em; }
+      .the h2 .o { width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; background: var(--nen); color: var(--muc); }
+      .the h2 .o svg { width: 18px; height: 18px; }
+      .the h2 .phu-chu { margin-left: auto; font-size: 12px; font-weight: 600; color: var(--phu); background: var(--nen); padding: 3px 10px; border-radius: 999px; }
+      .ghi-chu { color: var(--phu); font-size: 13.5px; margin: 6px 0 0; }
+      .ghi-chu b { color: var(--muc); }
+
+      .dong { display: flex; align-items: center; gap: 16px; padding: 12px 0; }
+      .dong + .dong { border-top: 1px solid var(--vien); }
+      .dong .nd { flex: 1; }
+      .dong .nd b { display: block; font-size: 14.5px; }
+      .dong .nd span { display: block; font-size: 13px; color: var(--phu); }
+
+      label.truong { display: block; margin: 14px 0 6px; font-weight: 600; font-size: 13.5px; }
+      input[type=text], input[type=password] { width: 100%; padding: 11px 13px; border: 1px solid #c9ced6; border-radius: 12px; background: #fff; font-size: 14px; }
+      input[type=text]:focus, input[type=password]:focus { outline: 3px solid rgba(26, 115, 232, .3); border-color: #1a73e8; }
+      .cac-nut { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; align-items: center; }
+      #kq { margin: 0; font-size: 13.5px; color: var(--phu); }
+      #kq:empty { display: none; }
+
+      #tin-tuong { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+      #tin-tuong li { display: inline-flex; align-items: center; gap: 8px; padding: 6px 6px 6px 12px; border-radius: 999px; background: var(--la-nhat);
+        font: 13.5px var(--don); color: #1b4d1f; }
+      #tin-tuong li:only-child:not(:has(button)) { background: var(--nen); color: var(--phu); font-family: var(--chu); padding-right: 12px; }
+      #tin-tuong button { border: none; background: #fff; color: var(--muc); border-radius: 999px; padding: 3px 10px; font: 600 12px var(--chu); cursor: pointer; }
+      #tin-tuong button:hover { background: var(--do-nhat); color: var(--do); }
+
+      .bang { margin-top: 14px; overflow-x: auto; border: 1px solid var(--vien); border-radius: 14px; }
+      table { border-collapse: collapse; width: 100%; font-size: 13px; }
+      th, td { padding: 9px 12px; text-align: left; vertical-align: top; }
+      th { font-size: 12px; font-weight: 600; color: var(--phu); background: var(--nen); }
+      td:nth-child(2) { white-space: nowrap; }
+      tr + tr td { border-top: 1px solid var(--vien); }
+      td:nth-child(n+3) { font-variant-numeric: tabular-nums; }
+
+      .chan-trang { display: flex; align-items: center; gap: 8px; justify-content: center; margin-top: 26px; color: var(--mo); font-size: 12.5px; }
+      .chan-trang svg { width: 14px; height: 14px; }
     </style>
+    <script src="giao-dien-canh-bao.js"></script>
     <script type="module" src="options.js"></script>
   </head>
   <body>
-    <h1>Cài đặt</h1>
-    <h2>Kiểm tra khi bôi đen</h2>
-    <label><input type="checkbox" id="kiem-tra-chon"> Hiện nút kiểm tra cạnh địa chỉ web, tên miền hay email khi tôi bôi đen</label>
-    <p class="ghi-chu">Giống nút dịch nhanh của Google Dịch: bôi đen một địa chỉ trên bất kỳ trang nào, bấm vào nút tròn hiện ra để xem địa chỉ đó an toàn hay đáng ngờ. Chữ trong ô nhập và ô soạn thảo không bao giờ được đọc.</p>
-    <h2>Máy chủ kiểm tra sâu (tùy chọn)</h2>
-    <p class="ghi-chu">Không bắt buộc. Tiện ích vẫn chạy đầy đủ trên máy khi tắt. Khi bật, chỉ <b>tên miền đăng ký</b> của trang đáng ngờ được gửi tới máy chủ do doanh nghiệp của bạn tự chạy, không gửi URL đầy đủ hay nội dung trang.</p>
-    <label><input type="checkbox" id="bat"> Bật máy chủ kiểm tra sâu</label>
-    <label for="url">Địa chỉ máy chủ</label>
-    <input type="text" id="url" placeholder="http://localhost:8787">
-    <label for="token">Mã truy cập (nếu máy chủ yêu cầu)</label>
-    <input type="password" id="token">
-    <button id="luu" type="button">Lưu</button>
-    <button id="thu" type="button">Thử kết nối</button>
-    <p id="kq" role="status"></p>
-    <h2>Trang đã tin tưởng</h2>
-    <ul id="tin-tuong"></ul>
-    <h2>Thống kê phản ứng với cảnh báo</h2>
-    <p class="ghi-chu">Chỉ lưu trên máy này và không ghi địa chỉ trang: tiện ích đếm số lần mỗi kiểu cảnh báo hiện ra, bạn đã làm theo
-      (rời trang, sang trang chính thức) hay vượt qua, và thời gian ra quyết định. Dùng cho khảo sát người dùng của nhóm nghiên cứu:
-      bấm "Xuất JSON" rồi gửi tệp nếu bạn đồng ý tham gia.</p>
-    <table id="thong-ke"></table>
-    <button id="xuat" type="button">Xuất JSON</button>
-    <button id="xoa-tk" type="button">Xóa thống kê</button>
+    <div class="khung">
+      <header class="dau-trang">
+        <div class="logo" data-bt="khien"></div>
+        <div><h1>Cài đặt</h1><p>NCKH Phishing · cảnh báo trước khi bạn nhập mật khẩu hay mã OTP vào trang giả.</p></div>
+      </header>
+
+      <section class="the">
+        <h2><span class="o" data-bt="lien-ket"></span>Kiểm tra khi bôi đen</h2>
+        <label class="dong">
+          <span class="nd"><b>Hiện nút kiểm tra cạnh địa chỉ web, tên miền hay email khi tôi bôi đen</b>
+            <span>Giống nút dịch nhanh của Google Dịch: bôi đen một địa chỉ trên bất kỳ trang nào, bấm vào nút tròn hiện ra để xem địa chỉ đó an toàn hay đáng ngờ. Chữ trong ô nhập và ô soạn thảo không bao giờ được đọc.</span></span>
+          <span class="cong-tac"><input type="checkbox" id="kiem-tra-chon" role="switch"><span></span></span>
+        </label>
+      </section>
+
+      <section class="the">
+        <h2><span class="o" data-bt="khien-dung"></span>Trang đã tin tưởng</h2>
+        <p class="ghi-chu">Tiện ích không cảnh báo ở các trang này. Bỏ một trang nếu bạn lỡ bấm "Luôn tin tưởng".</p>
+        <ul id="tin-tuong"></ul>
+      </section>
+
+      <section class="the">
+        <h2><span class="o" data-bt="thong-tin"></span>Thống kê phản ứng với cảnh báo</h2>
+        <p class="ghi-chu">Chỉ lưu trên máy này và không ghi địa chỉ trang: tiện ích đếm số lần mỗi kiểu cảnh báo hiện ra, bạn đã làm theo
+          (rời trang, sang trang chính thức) hay vượt qua, và thời gian ra quyết định. Dùng cho khảo sát người dùng của nhóm nghiên cứu:
+          bấm "Xuất JSON" rồi gửi tệp nếu bạn đồng ý tham gia.</p>
+        <div class="bang"><table id="thong-ke"></table></div>
+        <div class="cac-nut">
+          <button class="nut nut-phu nut-nho" id="xuat" type="button">Xuất JSON</button>
+          <button class="nut nut-phu nut-nho" id="xoa-tk" type="button">Xóa thống kê</button>
+        </div>
+      </section>
+
+      <section class="the">
+        <h2><span class="o" data-bt="banh-rang"></span>Máy chủ kiểm tra sâu<span class="phu-chu">Tùy chọn</span></h2>
+        <p class="ghi-chu">Không bắt buộc. Tiện ích vẫn chạy đầy đủ trên máy khi tắt. Khi bật, chỉ <b>tên miền đăng ký</b> của trang đáng ngờ được gửi tới máy chủ do doanh nghiệp của bạn tự chạy, không gửi URL đầy đủ hay nội dung trang.</p>
+        <label class="dong">
+          <span class="nd"><b>Bật máy chủ kiểm tra sâu</b></span>
+          <span class="cong-tac"><input type="checkbox" id="bat" role="switch"><span></span></span>
+        </label>
+        <label class="truong" for="url">Địa chỉ máy chủ</label>
+        <input type="text" id="url" placeholder="http://localhost:8787">
+        <label class="truong" for="token">Mã truy cập (nếu máy chủ yêu cầu)</label>
+        <input type="password" id="token">
+        <div class="cac-nut">
+          <button class="nut nut-chinh nut-nho" id="luu" type="button">Lưu</button>
+          <button class="nut nut-phu nut-nho" id="thu" type="button">Thử kết nối</button>
+          <p id="kq" role="status"></p>
+        </div>
+      </section>
+
+      <p class="chan-trang"><span data-bt="khien"></span><span>Mọi phân tích chạy ngay trên máy bạn, không gửi lịch sử duyệt web đi đâu.</span></p>
+    </div>
   </body>
 </html>

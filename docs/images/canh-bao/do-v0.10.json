@@ -1,0 +1,82 @@
+{
+ "extension": "extension v0.10.0",
+ "ketQua": [
+  {
+   "ten": "gia-mb-iframe",
+   "chanTruocKhiTai": false,
+   "kyTuLotVaoO": 0,
+   "tongKyTu": 12,
+   "canhBao": {
+    "chu": "Nguy hiểm: trang này có dấu hiệu giả mạo Đừng nhập mật khẩu, OTP hay số thẻ ở đây. Trang tự nhận MB Bank (tiêu đề) nhưng miền cong-mb.localhost không thuộc mbbank.com.vn. Rời khỏi trang Tôi hiểu rủi ro, ở lại Luôn tin tưởng cong-mb.localhost",
+    "nut": [
+     "Rời khỏi trang",
+     "Tôi hiểu rủi ro, ở lại",
+     "Luôn tin tưởng cong-mb.localhost"
+    ]
+   }
+  },
+  {
+   "ten": "kit-telegram",
+   "chanTruocKhiTai": false,
+   "kyTuLotVaoO": 1,
+   "tongKyTu": 12,
+   "canhBao": {
+    "chu": "Nguy hiểm: trang này có dấu hiệu giả mạo Đừng nhập mật khẩu, OTP hay số thẻ ở đây. Script chứa token bot Telegram: dữ liệu nhập có thể bị gửi về bot của kẻ lừa đảo. Rời khỏi trang Tôi hiểu rủi ro, ở lại Luôn tin tưởng qua-tri-an.localhost",
+    "nut": [
+     "Rời khỏi trang",
+     "Tôi hiểu rủi ro, ở lại",
+     "Luôn tin tưởng qua-tri-an.localhost"
+    ]
+   }
+  },
+  {
+   "ten": "kit-chong-soi",
+   "chanTruocKhiTai": false,
+   "kyTuLotVaoO": 1,
+   "tongKyTu": 12,
+   "canhBao": {
+    "chu": "Nguy hiểm: trang này có dấu hiệu giả mạo Đừng nhập mật khẩu, OTP hay số thẻ ở đây. Mô hình học máy đánh giá trang rất giống trang lừa đảo (điểm 100%). Tên trong tiêu đề trang không khớp với tên miền. Nội dung thúc ép người dùng (tài khoản bị khóa, cần xác minh gấp...). Rời khỏi trang Tôi hiểu rủi ro, ở lại Luôn tin tưởng uu-dai-the.localhost",
+    "nut": [
+     "Rời khỏi trang",
+     "Tôi hiểu rủi ro, ở lại",
+     "Luôn tin tưởng uu-dai-the.localhost"
+    ]
+   }
+  },
+  {
+   "ten": "otp-hien-muon",
+   "chanTruocKhiTai": false,
+   "kyTuLotVaoO": 1,
+   "tongKyTu": 12,
+   "canhBao": {
+    "chu": "Nguy hiểm: trang này có dấu hiệu giả mạo Đừng nhập mật khẩu, OTP hay số thẻ ở đây. Trang tự nhận VPBank (tiêu đề) nhưng miền vpbank-neo.localhost không thuộc vpbank.com.vn. Rời khỏi trang Tôi hiểu rủi ro, ở lại Luôn tin tưởng vpbank-neo.localhost",
+    "nut": [
+     "Rời khỏi trang",
+     "Tôi hiểu rủi ro, ở lại",
+     "Luôn tin tưởng vpbank-neo.localhost"
+    ]
+   }
+  },
+  {
+   "ten": "vi-crypto",
+   "chanTruocKhiTai": false,
+   "kyTuLotVaoO": 1,
+   "tongKyTu": 12,
+   "canhBao": {
+    "chu": "Trang này đáng ngờ Hãy kiểm tra kỹ địa chỉ trang trước khi nhập thông tin quan trọng. Trang yêu cầu kết nối ví hoặc nhập cụm khôi phục (seed phrase). Rời khỏi trang Đã hiểu Luôn tin tưởng airdrop-nhan-qua.localhost",
+    "nut": [
+     "Rời khỏi trang",
+     "Đã hiểu",
+     "Luôn tin tưởng airdrop-nhan-qua.localhost"
+    ]
+   }
+  },
+  {
+   "ten": "blog-that",
+   "chanTruocKhiTai": false,
+   "kyTuLotVaoO": 12,
+   "tongKyTu": 12,
+   "canhBao": null
+  }
+ ]
+}

@@ -1,3 +1,5 @@
+import { tomTatThongKe } from "./thong-ke.js";
+
 const $ = (id) => document.getElementById(id);
 const chuanHoa = (u) => u.trim().replace(/\/+$/, "");
 
@@ -43,4 +45,31 @@ $("thu").onclick = async () => {
   } catch { $("kq").textContent = "Không kết nối được (kiểm tra địa chỉ, và đã bấm Lưu để cấp quyền chưa)."; }
 };
 
+const TEN_BE_MAT = { "trang-chan": "Trang chặn trước khi tải", "hop-thoai": "Hộp thoại nguy hiểm", "o-nhap": "Thẻ cạnh ô nhập", "thanh-tren": "Thanh đầu trang", "lien-ket": "Chặn khi bấm link" };
+const giay = (ms) => (ms == null ? "–" : `${(ms / 1000).toFixed(1)} giây`);
+
+async function napThongKe() {
+  const { thongKe } = await chrome.storage.local.get("thongKe");
+  const bang = $("thong-ke");
+  bang.replaceChildren();
+  const dong = (o, cot) => { const tr = document.createElement("tr"); for (const c of cot) tr.append(Object.assign(document.createElement(o), { textContent: c })); bang.append(tr); };
+  dong("th", ["Kiểu cảnh báo", "Mức", "Hiện", "Làm theo", "Vượt qua", "Tỉ lệ làm theo", "Trung vị thời gian (làm theo / vượt)"]);
+  const ds = tomTatThongKe(thongKe);
+  if (!ds.length) return dong("td", ["Chưa có cảnh báo nào.", "", "", "", "", "", ""]);
+  for (const g of ds) {
+    dong("td", [TEN_BE_MAT[g.beMat] ?? g.beMat, g.muc === "nguy-hiem" ? "Nguy hiểm" : "Đáng ngờ", g.hien, g.lamTheo, g.vuotQua,
+      g.tiLeLamTheo == null ? "–" : `${Math.round(g.tiLeLamTheo * 100)}%`, `${giay(g.trungViMsLamTheo)} / ${giay(g.trungViMsVuot)}`]);
+  }
+}
+
+$("xuat").onclick = async () => {
+  const { thongKe } = await chrome.storage.local.get("thongKe");
+  const tep = new Blob([JSON.stringify({ phienBanTienIch: chrome.runtime.getManifest().version, thongKe: thongKe ?? null, tomTat: tomTatThongKe(thongKe) }, null, 2)], { type: "application/json" });
+  const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(tep), download: "nckh-thong-ke-canh-bao.json" });
+  a.click();
+  URL.revokeObjectURL(a.href);
+};
+$("xoa-tk").onclick = async () => { await chrome.storage.local.remove("thongKe"); napThongKe(); };
+
 nap();
+napThongKe();

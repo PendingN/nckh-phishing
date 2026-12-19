@@ -1,0 +1,75 @@
+{
+ "extension": "extension v0.11.0",
+ "ketQua": [
+  {
+   "ten": "gia-mb-iframe",
+   "chanTruocKhiTai": false,
+   "kyTuLotVaoO": 0,
+   "tongKyTu": 12,
+   "canhBao": {
+    "chu": "! Đừng nhập mật khẩu ở trang này Có mật khẩu, kẻ gian đăng nhập được tài khoản MB Bank của bạn và chuyển tiền hoặc đổi mật khẩu. Bạn đang ở cong-mb.localhost ✗ MB Bank thật mbbank.com.vn ✓ Trang dùng tên và giao diện của MB Bank, nhưng địa chỉ cong-mb.localhost không thuộc MB Bank. Đến trang MB Bank chính thức Rời khỏi trang này Mẹo: Muốn vào ngân hàng hay ví điện tử, hãy mở ứng dụng chính thức hoặc tự gõ địa chỉ, đừng bấm link trong tin nhắn.",
+    "nut": [
+     "Đến trang MB Bank chính thức",
+     "Rời khỏi trang này"
+    ]
+   }
+  },
+  {
+   "ten": "kit-telegram",
+   "chanTruocKhiTai": false,
+   "kyTuLotVaoO": 0,
+   "tongKyTu": 12,
+   "canhBao": {
+    "chu": "! Đừng nhập mật khẩu ở trang này Có mật khẩu, kẻ gian đăng nhập được tài khoản của bạn và chuyển tiền hoặc đổi mật khẩu. Bạn đang ở qua-tri-an.localhost ✗ Thông tin bạn nhập sẽ bị gửi thẳng cho người lạ (qua Telegram, Discord...), không phải cho tổ chức nào. Rời khỏi trang này Mẹo: Trang lừa đảo thường gửi dữ liệu về nhóm Telegram của kẻ gian ngay khi bạn bấm \"Tiếp tục\".",
+    "nut": [
+     "Rời khỏi trang này"
+    ]
+   }
+  },
+  {
+   "ten": "kit-chong-soi",
+   "chanTruocKhiTai": false,
+   "kyTuLotVaoO": 0,
+   "tongKyTu": 12,
+   "canhBao": {
+    "chu": "! Đừng nhập mật khẩu hay số thẻ ở trang này Số thẻ và mã CVV đủ để kẻ gian thanh toán bằng thẻ của bạn. Bạn đang ở uu-dai-the.localhost ✗ Trang hỏi cùng lúc nhiều thông tin nhạy cảm (số thẻ, CVV, OTP, CCCD). Tổ chức thật không hỏi gộp như vậy. Cách trang này được dựng rất giống các trang lừa đảo đã biết. Rời khỏi trang này Mẹo: Công an, ngân hàng hay cơ quan thuế không bao giờ yêu cầu bạn nhập mật khẩu, OTP hay cài ứng dụng qua đường link.",
+    "nut": [
+     "Rời khỏi trang này"
+    ]
+   }
+  },
+  {
+   "ten": "otp-hien-muon",
+   "chanTruocKhiTai": false,
+   "kyTuLotVaoO": 0,
+   "tongKyTu": 12,
+   "canhBao": {
+    "chu": "! Đừng nhập mã OTP ở trang này Có mã OTP, kẻ gian xác nhận được giao dịch chuyển tiền từ tài khoản VPBank của bạn. Bạn đang ở vpbank-neo.localhost ✗ VPBank thật vpbank.com.vn ✓ Trang dùng tên và giao diện của VPBank, nhưng địa chỉ vpbank-neo.localhost không thuộc VPBank. Đến trang VPBank chính thức Rời khỏi trang này Mẹo: Ngân hàng không bao giờ hỏi mã OTP qua đường link, tin nhắn hay cuộc gọi. Ai hỏi OTP đều là lừa đảo.",
+    "nut": [
+     "Đến trang VPBank chính thức",
+     "Rời khỏi trang này"
+    ]
+   }
+  },
+  {
+   "ten": "vi-crypto",
+   "chanTruocKhiTai": false,
+   "kyTuLotVaoO": 0,
+   "tongKyTu": 12,
+   "canhBao": {
+    "chu": "⚠ Kiểm tra địa chỉ trước khi nhập cụm khôi phục ví airdrop-nhan-qua.localhost Đây có đúng là trang bạn định vào không? Hãy đọc kỹ phần chữ đậm trong địa chỉ. Trang đòi kết nối ví hoặc nhập cụm khôi phục ví. Ví thật không bao giờ yêu cầu điều này trên trang web. Rời khỏi trang Đúng trang tôi cần, tiếp tục",
+    "nut": [
+     "Rời khỏi trang",
+     "Đúng trang tôi cần, tiếp tục"
+    ]
+   }
+  },
+  {
+   "ten": "blog-that",
+   "chanTruocKhiTai": false,
+   "kyTuLotVaoO": 12,
+   "tongKyTu": 12,
+   "canhBao": null
+  }
+ ]
+}

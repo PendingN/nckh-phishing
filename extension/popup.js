@@ -38,10 +38,10 @@ async function getActiveTab() {
 }
 
 const TEN_MUC = {
-  "khong-ap-dung": "Chưa thấy ô nhạy cảm (mật khẩu, OTP, thẻ, CCCD/SĐT).",
-  "an-toan": "Chưa phát hiện dấu hiệu giả mạo.",
-  "dang-ngo": "ĐÁNG NGỜ",
-  "nguy-hiem": "NGUY HIỂM"
+  "khong-ap-dung": "Trang không hỏi mật khẩu, OTP, số thẻ hay CCCD/SĐT.",
+  "an-toan": "Chưa thấy dấu hiệu giả mạo.",
+  "dang-ngo": "ĐÁNG NGỜ: hãy kiểm tra kỹ địa chỉ trước khi nhập thông tin.",
+  "nguy-hiem": "NGUY HIỂM: đừng nhập mật khẩu, OTP hay số thẻ ở trang này."
 };
 
 async function showVerdict(tab) {

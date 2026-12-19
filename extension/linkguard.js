@@ -51,7 +51,7 @@
     const bong = goc.attachShadow({ mode: "closed" });
     bong.innerHTML = `<style>.n{font:13px/1.4 system-ui,sans-serif;background:#fff;color:#222;border-left:5px solid ${MAU[muc]};box-shadow:0 4px 16px rgba(0,0,0,.3);padding:8px 10px;border-radius:6px;max-width:360px}b{color:${MAU[muc]}}.d{color:#555;overflow-wrap:anywhere}</style><div class="n"><b id="m"></b><div id="l"></div><div class="d" id="d"></div></div>`;
     bong.getElementById("m").textContent = kq.muc ? `${NHAN[muc]}` : "Đích thật của liên kết";
-    bong.getElementById("l").textContent = kq.lyDo?.[0] ?? "";
+    bong.getElementById("l").textContent = kq.td?.lyDo?.[0] ?? kq.lyDo?.[0] ?? "";
     if (kq.dich) bong.getElementById("d").textContent = `Đi tới: ${kq.mienDich ?? ""} · ${kq.dich.slice(0, 90)}`;
     const r = a.getBoundingClientRect();
     goc.style.left = `${Math.max(4, Math.min(r.left, innerWidth - 380))}px`;
@@ -95,19 +95,20 @@
   addEventListener("scroll", quet, { passive: true, capture: true });
 
   // ---- Chặn khi bấm ----
+  // Hộp chặn khi bấm link nguy hiểm (giao diện chung trong giao-dien-canh-bao.js). Theo Petelka và cộng sự (2019), cảnh báo
+  // hiệu quả nhất khi đặt ngay ở link, hiện đích thật đã bóc khỏi link bọc, và muốn đi tiếp phải bấm đúng tên miền đích.
   function hienChan(a, kq, thucHien) {
-    const goc = document.createElement("div");
-    goc.id = "nckh-link-chan";
-    goc.style.cssText = "all:initial;position:fixed;inset:0;z-index:2147483647;";
-    const bong = goc.attachShadow({ mode: "closed" });
-    bong.innerHTML = `<style>.nen{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;font:15px/1.5 system-ui,sans-serif}.h{background:#fff;color:#222;border-top:6px solid #b71c1c;border-radius:8px;max-width:480px;padding:18px 20px;box-shadow:0 8px 30px rgba(0,0,0,.35)}h2{margin:0 0 8px;font-size:18px;color:#b71c1c}ul{margin:8px 0 12px;padding-left:20px}.d{background:#f4f4f4;padding:6px 8px;border-radius:4px;overflow-wrap:anywhere;font-size:13px;margin:6px 0}button{font:inherit;padding:8px 14px;border-radius:6px;border:1px solid #b71c1c;cursor:pointer;margin-right:8px}.c{background:#b71c1c;color:#fff}.p{background:#fff;color:#b71c1c}</style>
-      <div class="nen" role="alertdialog" aria-modal="true" aria-labelledby="t"><div class="h"><h2 id="t">Liên kết này nguy hiểm</h2><div>Đích thật của liên kết:</div><div class="d" id="d"></div><ul id="ds"></ul><button class="c" id="khong">Không mở</button><button class="p" id="van">Vẫn mở trong tab mới</button></div></div>`;
-    bong.getElementById("d").textContent = kq.dich ?? a.href;
-    for (const ly of (kq.lyDo ?? []).slice(0, 3)) { const li = document.createElement("li"); li.textContent = ly; bong.getElementById("ds").append(li); }
-    bong.getElementById("khong").onclick = () => goc.remove();
-    bong.getElementById("van").onclick = () => { choPhep.add(khoa(a)); goc.remove(); thucHien(); };
-    document.documentElement.append(goc);
-    bong.getElementById("khong").focus();
+    const td = kq.td ?? { tieuDe: "Đừng mở liên kết này", hauQua: "", lyDo: kq.lyDo ?? [], chiTiet: [], meo: "", diaChi: { truoc: "", mien: kq.mienDich ?? a.hostname } };
+    const muc = "nguy-hiem";
+    const gui = (tin) => { try { chrome.runtime.sendMessage(tin); } catch { /* bỏ qua */ } };
+    globalThis.NCKHGiaoDien.hopThoai({
+      td, lienKet: true,
+      onHanhDong: (hanhDong, ms) => {
+        gui({ loai: "thong-ke", beMat: "lien-ket", muc, hanhDong, ms });
+        if (hanhDong === "o-lai") { choPhep.add(khoa(a)); thucHien(); }
+      }
+    });
+    gui({ loai: "thong-ke", beMat: "lien-ket", muc, hanhDong: "hien" });
   }
   const moLink = (a, e) => { if (e.ctrlKey || e.metaKey || e.button === 1 || a.target === "_blank") window.open(a.href, "_blank", "noopener,noreferrer"); else location.assign(a.href); };
 

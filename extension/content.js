@@ -98,71 +98,94 @@
     if (el instanceof HTMLTextAreaElement) return true;
     return el instanceof HTMLInputElement && !/^(hidden|checkbox|radio|submit|button|reset|image|file|range|color)$/i.test(el.type);
   }
+  const guiNen = (tin, traLoi) => {
+    try { chrome.runtime.sendMessage(tin, (kq) => { void chrome.runtime.lastError; traLoi?.(kq); }); } catch { /* extension vừa được nạp lại */ }
+  };
 
-  document.addEventListener("focusin", (e) => {
-    if (!laONhay(e.target)) return;
-    try { chrome.runtime.sendMessage({ loai: "focus" }); } catch { /* extension vừa được nạp lại */ }
+  // ---- Khóa ô nhập trên trang bị cảnh báo ----
+  // Trang đáng ngờ/nguy hiểm: không cho gõ, dán hay kéo thả chữ vào ô nhập cho tới khi người dùng xem cảnh báo và tự chọn
+  // tiếp tục. Mục đích: cảnh báo đến TRƯỚC khi mật khẩu rời khỏi bàn phím, kể cả khi người dùng gõ theo thói quen mà không
+  // nhìn màn hình (mô hình SCAM của Vishwanath: phần lớn nạn nhân thao tác theo thói quen tự động).
+  let mucKhoa = null;
+  let lanBaoGo = 0;
+  function chanNhap(e) {
+    if (!mucKhoa || !laONhay(e.target)) return;
+    if (e.type === "keydown" && (e.key.length !== 1 || e.ctrlKey || e.metaKey || e.altKey)) return; // chỉ chặn phím tạo ký tự
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    if (Date.now() - lanBaoGo > 700) {
+      lanBaoGo = Date.now();
+      guiNen({ loai: "focus", thuGo: true });
+    }
+  }
+  for (const loai of ["beforeinput", "keydown", "paste", "drop"]) document.addEventListener(loai, chanNhap, true);
+
+  // Bộ gõ tiếng Việt kiểu IME (Telex/VNI trên macOS, một số cấu hình Unikey/EVKey) chèn chữ bằng "composition": sự kiện
+  // beforeinput của composition không hủy được và keydown chỉ báo phím "Process". Lưới an toàn: khi ô đang khóa mà giá trị
+  // vẫn đổi, trả lại giá trị cũ.
+  const giaTri = new WeakMap();
+  document.addEventListener("input", (e) => {
+    const o = e.target;
+    if (!laONhay(o)) return;
+    if (!mucKhoa) { giaTri.set(o, o.value); return; }
+    if (o.value !== (giaTri.get(o) ?? "")) {
+      o.value = giaTri.get(o) ?? "";
+      e.stopImmediatePropagation();
+      chanNhap({ type: "input", target: o, preventDefault() {}, stopImmediatePropagation() {} });
+    }
   }, true);
 
-  let daHienMuc = null;
-  function hienCanhBao({ muc, lyDo, mien }) {
-    if (window !== window.top || daHienMuc === muc || document.getElementById("nckh-phishing-canh-bao")) return;
-    daHienMuc = muc;
-    const nguyHiem = muc === "nguy-hiem";
+  let oCuoi = null;
+  document.addEventListener("focusin", (e) => {
+    if (!laONhay(e.target)) return;
+    if (!giaTri.has(e.target)) giaTri.set(e.target, e.target.value);
+    if (window === window.top) oCuoi = e.target;
+    guiNen({ loai: "focus" }, (kq) => { if (kq && "khoa" in kq) mucKhoa = kq.khoa; });
+  }, true);
 
-    const goc = document.createElement("div");
-    goc.id = "nckh-phishing-canh-bao";
-    goc.style.cssText = "all:initial;position:fixed;inset:0;z-index:2147483647;pointer-events:none;";
-    const bong = goc.attachShadow({ mode: "closed" });
-    const mau = nguyHiem ? "#b71c1c" : "#e65100";
+  // ---- Hiển thị cảnh báo (chỉ ở frame chính; giao diện trong giao-dien-canh-bao.js) ----
+  let dangHien = null;               // { muc, kieu, ui }
+  const daQuyetDinh = new Set();     // mức người dùng đã tự quyết trên trang này
+  const THU_TU = { "dang-ngo": 1, "nguy-hiem": 2 };
 
-    bong.innerHTML = `
-      <style>
-        .nen{position:fixed;inset:0;background:${nguyHiem ? "rgba(0,0,0,.55)" : "transparent"};pointer-events:${nguyHiem ? "auto" : "none"};
-             display:flex;justify-content:center;align-items:${nguyHiem ? "center" : "flex-start"};font:15px/1.5 system-ui,sans-serif}
-        .hop{pointer-events:auto;background:#fff;color:#222;border-top:6px solid ${mau};border-radius:8px;max-width:460px;margin:${nguyHiem ? "0" : "12px"};
-             padding:18px 20px;box-shadow:0 8px 30px rgba(0,0,0,.35)}
-        h2{margin:0 0 8px;font-size:18px;color:${mau}}
-        ul{margin:8px 0 14px;padding-left:20px}
-        button{font:inherit;padding:8px 14px;border-radius:6px;border:1px solid ${mau};cursor:pointer;margin-right:8px}
-        .chinh{background:${mau};color:#fff}.phu{background:#fff;color:${mau}}
-        .nho{display:block;margin-top:10px;font-size:13px;color:#555;background:none;border:none;padding:0;text-decoration:underline}
-      </style>
-      <div class="nen" role="alertdialog" aria-modal="${nguyHiem}" aria-labelledby="t">
-        <div class="hop">
-          <h2 id="t"></h2><p id="mota"></p><ul id="ds"></ul>
-          <button class="chinh" id="roi"></button><button class="phu" id="dong"></button>
-          <button class="nho" id="tin"></button>
-        </div>
-      </div>`;
-    bong.getElementById("t").textContent = nguyHiem ? "Nguy hiểm: trang này có dấu hiệu giả mạo" : "Trang này đáng ngờ";
-    bong.getElementById("mota").textContent = nguyHiem
-      ? "Đừng nhập mật khẩu, OTP hay số thẻ ở đây."
-      : "Hãy kiểm tra kỹ địa chỉ trang trước khi nhập thông tin quan trọng.";
-    for (const dong of lyDo.slice(0, 3)) {
-      const li = document.createElement("li");
-      li.textContent = dong;
-      bong.getElementById("ds").append(li);
+  function xuLyHanhDong(muc, beMat, td, mien) {
+    return (hanhDong, ms) => {
+      guiNen({ loai: "thong-ke", beMat, muc, hanhDong, ms });
+      if (hanhDong === "roi-di") guiNen({ loai: "roi-trang" });
+      else if (hanhDong === "trang-chinh-thuc" && td.chinhChu) guiNen({ loai: "roi-trang", den: td.chinhChu.url });
+      else if (hanhDong === "tin-tuong") { daQuyetDinh.add(muc); dangHien = null; guiNen({ loai: "tin-tuong", mien }); }
+      else if (hanhDong === "o-lai" || hanhDong === "tiep-tuc" || hanhDong === "bo-qua") { daQuyetDinh.add(muc); dangHien = null; guiNen({ loai: "xac-nhan", muc, mien }); }
+    };
+  }
+
+  function hienCanhBao({ muc, mien, td, bienThe, coONhap }) {
+    if (window !== window.top || !td || !globalThis.NCKHGiaoDien || daQuyetDinh.has(muc)) return;
+    const ui = globalThis.NCKHGiaoDien;
+    if (dangHien?.ui.goc.isConnected) {
+      if (THU_TU[dangHien.muc] >= THU_TU[muc]) { dangHien.ui.rung(); return; }
+      dangHien.ui.dong();
     }
-    bong.getElementById("roi").textContent = "Rời khỏi trang";
-    bong.getElementById("dong").textContent = nguyHiem ? "Tôi hiểu rủi ro, ở lại" : "Đã hiểu";
-    bong.getElementById("tin").textContent = `Luôn tin tưởng ${mien}`;
-
-    bong.getElementById("roi").onclick = () => {
-      goc.remove();
-      if (history.length > 1) history.back(); else location.replace("about:blank");
-    };
-    bong.getElementById("dong").onclick = () => goc.remove();
-    bong.getElementById("tin").onclick = () => {
-      try { chrome.runtime.sendMessage({ loai: "tin-tuong", mien }); } catch { /* bỏ qua */ }
-      goc.remove();
-    };
-    document.documentElement.append(goc);
-    bong.getElementById("roi").focus();
+    let kieu, giaoDien;
+    if (muc === "nguy-hiem") {
+      kieu = "hop-thoai";
+      giaoDien = ui.hopThoai({ td, bienThe, mienGo: mien, onHanhDong: xuLyHanhDong(muc, kieu, td, mien) });
+    } else if (coONhap) {
+      kieu = "o-nhap";
+      const neo = oCuoi && oCuoi.isConnected ? oCuoi : null;
+      giaoDien = ui.theONhap({ td, neo, mienGo: mien, onHanhDong: xuLyHanhDong(muc, kieu, td, mien) });
+    } else {
+      kieu = "thanh-tren";
+      giaoDien = ui.thanhTren({ td, onHanhDong: xuLyHanhDong(muc, kieu, td, mien) });
+    }
+    dangHien = { muc, kieu, ui: giaoDien };
+    guiNen({ loai: "thong-ke", beMat: kieu, muc, hanhDong: "hien" });
   }
 
   try {
-    chrome.runtime.onMessage.addListener((tin) => { if (tin?.loai === "canh-bao") hienCanhBao(tin); });
+    chrome.runtime.onMessage.addListener((tin) => {
+      if (tin?.loai === "canh-bao") hienCanhBao(tin);
+      else if (tin?.loai === "khoa") mucKhoa = tin.muc ?? null;
+    });
   } catch { /* bỏ qua */ }
 
   lenLich();

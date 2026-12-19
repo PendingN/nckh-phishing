@@ -4,6 +4,8 @@ import { diemUrl } from "./urlScore.js";
 import { napMoHinh, chamDiem } from "./model.js";
 import "./links.js";
 import { taoBoPhatHien } from "./typosquat.js";
+import { soanThongDiep } from "./thong-diep.js";
+import { capNhatThongKe } from "./thong-ke.js";
 
 const NGUON_DS = "https://raw.githubusercontent.com/elliotwutingfeng/ChongLuaDao-Phishing-Blocklist/main/urls.txt";
 
@@ -54,7 +56,10 @@ export async function danhGiaLienKet({ href, vanBan, nen }) {
       else tot.lyDo = [ly, ...tot.lyDo];
     }
   }
-  return { ...tot, dich: g.dich, boc: g.boc, mienDich: mienDangKy(new URL(g.dich).hostname) };
+  const kq = { ...tot, dich: g.dich, boc: g.boc, mienDich: mienDangKy(new URL(g.dich).hostname) };
+  // Lời cảnh báo dễ hiểu cho nhãn khi rê chuột và hộp chặn khi bấm.
+  if (kq.muc) kq.td = soanThongDiep(kq, { url: g.dich, nguon: "lien-ket", cauHinh: await layCauHinh() });
+  return kq;
 }
 
 let moHinhPromise;
@@ -170,7 +175,9 @@ async function capNhatDanhSach() {
   }
 }
 
-chrome.runtime.onInstalled.addListener(() => { chrome.alarms.create("cap-nhat-ds", { periodInMinutes: 360 }); layDanhSachChan(); });
+chrome.runtime.onInstalled.addListener(() => { chrome.alarms.create("cap-nhat-ds", { periodInMinutes: 360 }); layDanhSachChan(); dongBoTinTuong().catch(console.warn); });
+// Trang Cài đặt bỏ một miền khỏi danh sách tin tưởng: đồng bộ lại luật miễn chặn.
+chrome.storage.onChanged.addListener((doi, vung) => { if (vung === "local" && doi.tinTuong) dongBoTinTuong().catch(console.warn); });
 chrome.runtime.onStartup.addListener(() => layDanhSachChan());
 chrome.alarms.onAlarm.addListener((a) => { if (a.name === "cap-nhat-ds") capNhatDanhSach().catch(console.warn); });
 
@@ -186,14 +193,80 @@ async function dsTinTuong() {
   return (await chrome.storage.local.get("tinTuong")).tinTuong ?? [];
 }
 
-// Khi người dùng focus vào ô nhạy cảm (ở bất kỳ frame nào), gửi cảnh báo tới frame chính của tab.
-async function xuLyFocus(tabId, urlTab) {
+// Miền người dùng đã chọn "luôn tin tưởng" cũng phải được miễn khỏi luật chặn trước khi tải (DNR), nếu không trang chặn
+// vẫn hiện lại ở phiên trình duyệt sau dù người dùng đã quyết định.
+const ID_LUAT_TIN_TUONG = 5000;
+async function dongBoTinTuong() {
+  const mien = (await dsTinTuong()).map((h) => { try { return new URL(`http://${h}/`).hostname; } catch { return null; } }).filter((h) => h && /^[\x00-\x7f]+$/.test(h));
+  await chrome.declarativeNetRequest.updateDynamicRules({
+    removeRuleIds: [ID_LUAT_TIN_TUONG],
+    addRules: mien.length ? [{ id: ID_LUAT_TIN_TUONG, priority: 10, action: { type: "allow" }, condition: { requestDomains: mien, resourceTypes: ["main_frame"] } }] : []
+  });
+}
+
+const THU_TU_CANH_BAO = { [MUC.DANG_NGO]: 1, [MUC.NGUY_HIEM]: 2 };
+
+// Mức người dùng đã tự xác nhận "vẫn ở lại/tiếp tục" cho từng miền trong phiên trình duyệt này (tránh hỏi lại liên tục,
+// nguyên nhân chính của mệt mỏi cảnh báo; Akhawe & Felt 2013 thấy trình duyệt nhớ ngoại lệ có tỉ lệ bấm qua thấp hơn).
+async function daXacNhan(mien, muc) {
+  const { xacNhan = {} } = await chrome.storage.session.get("xacNhan");
+  return (THU_TU_CANH_BAO[xacNhan[mien]] ?? 0) >= (THU_TU_CANH_BAO[muc] ?? 9);
+}
+async function ghiXacNhan(mien, muc) {
+  const { xacNhan = {} } = await chrome.storage.session.get("xacNhan");
+  if ((THU_TU_CANH_BAO[xacNhan[mien]] ?? 0) < (THU_TU_CANH_BAO[muc] ?? 0)) await chrome.storage.session.set({ xacNhan: { ...xacNhan, [mien]: muc } });
+}
+
+// Trang hiện tại có cần cảnh báo không: { rec, mien } hoặc null (an toàn, đã tin tưởng, hoặc người dùng đã tự xác nhận).
+async function canCanhBao(tabId, urlTab) {
   const khoa = `tab:${tabId}`;
   const rec = (await chrome.storage.session.get(khoa))[khoa];
-  if (!rec || (rec.muc !== MUC.NGUY_HIEM && rec.muc !== MUC.DANG_NGO)) return;
+  if (!rec || (rec.muc !== MUC.NGUY_HIEM && rec.muc !== MUC.DANG_NGO)) return null;
   const mien = mienDangKy(urlTab);
-  if (!mien || (await dsTinTuong()).includes(mien)) return;
-  await chrome.tabs.sendMessage(tabId, { loai: "canh-bao", muc: rec.muc, lyDo: rec.lyDo, mien }, { frameId: 0 });
+  if (!mien || (await dsTinTuong()).includes(mien) || (await daXacNhan(mien, rec.muc))) return null;
+  return { rec, mien };
+}
+
+// Biến thể hình thức của hộp thoại (cảnh báo đa hình): đổi theo số lần đã cảnh báo.
+async function bienTheTiepTheo() {
+  const { soLanCanhBao = 0 } = await chrome.storage.local.get("soLanCanhBao");
+  await chrome.storage.local.set({ soLanCanhBao: soLanCanhBao + 1 });
+  return soLanCanhBao;
+}
+
+// Gửi cảnh báo tới frame chính của tab. Trả về mức cần khóa ô nhập ({ khoa: muc|null }) cho frame vừa hỏi.
+async function xuLyFocus(tabId, urlTab, { coONhap = true } = {}) {
+  const can = await canCanhBao(tabId, urlTab);
+  if (!can) return { khoa: null };
+  const { rec, mien } = can;
+  const td = soanThongDiep(rec, { url: urlTab, truongNhay: rec.truongNhay ?? [], nguon: "trang", cauHinh: await layCauHinh() });
+  await chrome.tabs.sendMessage(tabId, { loai: "canh-bao", muc: rec.muc, mien, td, bienThe: await bienTheTiepTheo(), coONhap }, { frameId: 0 });
+  return { khoa: rec.muc };
+}
+
+// Báo cho MỌI frame của tab biết có khóa ô nhập hay không.
+function guiKhoa(tabId, muc) {
+  chrome.tabs.sendMessage(tabId, { loai: "khoa", muc }).catch(() => { /* tab chưa có content script */ });
+}
+
+// Thống kê phản ứng với cảnh báo, chỉ lưu trên máy (xem thong-ke.js). Ghi tuần tự để không mất số đếm.
+let hangDoiThongKe = Promise.resolve();
+function ghiThongKe(suKien) {
+  hangDoiThongKe = hangDoiThongKe.then(async () => {
+    const { thongKe } = await chrome.storage.local.get("thongKe");
+    await chrome.storage.local.set({ thongKe: capNhatThongKe(thongKe, suKien) });
+  }).catch(console.error);
+}
+
+// "Rời khỏi trang": quay lại trang trước (thường là thư/tin nhắn chứa link), nếu không có thì mở tab mới trống.
+// "Đến trang chính thức": chỉ nhận địa chỉ https là miền chính chủ trong brands.json.
+async function roiTrang(tabId, den) {
+  if (den) {
+    const cauHinh = await layCauHinh();
+    const hopLe = (() => { try { const u = new URL(den); return u.protocol === "https:" && [...cauHinh.thuongHieu, ...cauHinh.thuongHieuToanCau].some((h) => h.mien.includes(u.hostname)); } catch { return false; } })();
+    if (hopLe) return chrome.tabs.update(tabId, { url: den });
+  }
+  try { await chrome.tabs.goBack(tabId); } catch { await chrome.tabs.update(tabId, { url: "chrome://newtab/" }); }
 }
 
 // Gộp tín hiệu của mọi frame trong tab: thương hiệu tự nhận lấy từ frame chính, ô nhạy cảm lấy từ mọi frame
@@ -230,12 +303,40 @@ chrome.runtime.onMessage.addListener((tin, nguoiGui, guiLai) => {
     return true;
   }
   if (tin?.loai === "focus") {
-    xuLyFocus(nguoiGui.tab.id, nguoiGui.tab.url).catch(console.error);
-    return;
+    const tabId = nguoiGui.tab.id;
+    xuLyFocus(tabId, nguoiGui.tab.url).then((kq) => {
+      if (tin.thuGo && kq.khoa) ghiThongKe({ beMat: kq.khoa === MUC.NGUY_HIEM ? "hop-thoai" : "o-nhap", muc: kq.khoa, hanhDong: "thu-go" });
+      guiLai(kq);
+    }, () => guiLai({ khoa: null }));
+    return true;
   }
   if (tin?.loai === "tin-tuong" && typeof tin.mien === "string") {
-    dsTinTuong().then((ds) => chrome.storage.local.set({ tinTuong: [...new Set([...ds, tin.mien])] })).catch(console.error);
+    dsTinTuong().then((ds) => chrome.storage.local.set({ tinTuong: [...new Set([...ds, tin.mien])] }))
+      .then(() => { guiKhoa(nguoiGui.tab.id, null); return dongBoTinTuong(); }).catch(console.error);
     return;
+  }
+  if (tin?.loai === "xac-nhan" && typeof tin.mien === "string") {
+    ghiXacNhan(tin.mien, tin.muc).then(() => guiKhoa(nguoiGui.tab.id, null)).catch(console.error);
+    return;
+  }
+  if (tin?.loai === "thong-ke") {
+    ghiThongKe(tin);
+    return;
+  }
+  if (tin?.loai === "roi-trang") {
+    roiTrang(nguoiGui.tab.id, typeof tin.den === "string" ? tin.den : null).catch(console.error);
+    return;
+  }
+  if (tin?.loai === "thong-diep-truoc-khi-tai") {
+    (async () => {
+      const kq = await danhGiaUrlDich(tin.url);
+      const coKq = kq.muc === "nguy-hiem" || kq.muc === "dang-ngo";
+      return {
+        td: soanThongDiep(coKq ? kq : { muc: "nguy-hiem", lyDo: [] }, { url: tin.url, nguon: "truoc-khi-tai", cauHinh: await layCauHinh() }),
+        bienThe: await bienTheTiepTheo()
+      };
+    })().then(guiLai, () => guiLai(null));
+    return true;
   }
   if (tin?.loai !== "tin-hieu") return;
   const tabId = nguoiGui.tab.id;
@@ -282,12 +383,21 @@ chrome.runtime.onMessage.addListener((tin, nguoiGui, guiLai) => {
       ketQua.muc = MUC.DANG_NGO; ketQua.lyDo = [...pre.lyDo, ...ketQua.lyDo.filter((l) => !/không|chưa/i.test(l))];
     }
     const truoc = (await chrome.storage.session.get(`tab:${tabId}`))[`tab:${tabId}`];
-    await chrome.storage.session.set({ [`tab:${tabId}`]: { ...ketQua, url: urlTab, luc: Date.now() } });
-    // Trang không có ô mật khẩu/OTP (trang thu email, mồi nhử ví, trang trung gian...) mà mô hình đánh giá nguy hiểm/đáng ngờ:
-    // hiện cảnh báo ngay, không chờ người dùng bấm vào ô nhập. Chỉ hiện 1 lần cho mỗi mức trên mỗi trang.
+    await chrome.storage.session.set({ [`tab:${tabId}`]: { ...ketQua, truongNhay: tinHieu.truongNhay, url: urlTab, luc: Date.now() } });
     const canhBao = ketQua.muc === MUC.NGUY_HIEM || ketQua.muc === MUC.DANG_NGO;
-    if (canhBao && ketQua.diemMoHinh != null && !tinHieu.truongNhay.length && !(truoc?.url === urlTab && truoc.muc === ketQua.muc)) {
-      xuLyFocus(tabId, urlTab).catch(() => { /* tab đã đóng */ });
+    const mienTab = mienDangKy(urlTab);
+    if (canhBao && mienTab && !(await daXacNhan(mienTab, ketQua.muc))) {
+      // Khóa ô nhập ở mọi frame ngay khi có kết luận, trước cả khi người dùng bấm vào ô.
+      guiKhoa(tabId, ketQua.muc);
+      // Thời điểm hiện cảnh báo (Jenkins và cộng sự 2016: cảnh báo chen ngang lúc đang gõ/chuyển mã bị bỏ qua nhiều nhất):
+      // - "nguy hiểm": hiện ngay khi trang tải xong, trước khi người dùng bắt đầu nhập.
+      // - "đáng ngờ" do mô hình trên trang không có ô nhập: thanh mảnh đầu trang, không chặn.
+      // - "đáng ngờ" có ô nhập: chờ người dùng bấm vào ô, thẻ cảnh báo hiện ngay cạnh ô đó.
+      // Mỗi mức chỉ tự hiện 1 lần trên mỗi trang.
+      const tuHien = ketQua.muc === MUC.NGUY_HIEM || (ketQua.diemMoHinh != null && !tinHieu.truongNhay.length);
+      if (tuHien && !(truoc?.url === urlTab && truoc.muc === ketQua.muc)) {
+        xuLyFocus(tabId, urlTab, { coONhap: tinHieu.truongNhay.length > 0 }).catch(() => { /* tab đã đóng */ });
+      }
     }
     await chrome.action.setBadgeText({ tabId, text: ketQua.muc === MUC.NGUY_HIEM ? "!" : ketQua.muc === MUC.DANG_NGO ? "?" : "" });
     await chrome.action.setBadgeBackgroundColor({ tabId, color: ketQua.muc === MUC.NGUY_HIEM ? "#c62828" : "#ef6c00" });

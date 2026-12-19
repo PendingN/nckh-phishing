@@ -23,6 +23,22 @@ export function mienDangKy(hostOrUrl) {
   }
 }
 
+// Host có phải một tên miền thật để kiểm tra không (dùng cho chữ người dùng bôi đen): đuôi phải nằm trong danh sách
+// hậu tố công khai (Public Suffix List), để "features.js" hay "node.js" không bị coi là địa chỉ web. Số IP và *.localhost
+// (trang demo) cũng được nhận.
+export function laTenMienCongKhai(host) {
+  const h = String(host ?? "").toLowerCase().replace(/\.$/, "");
+  if (!h || h.length > 253) return false;
+  if (h === "localhost" || h.endsWith(".localhost")) return true;
+  try {
+    const p = parse(h, TUY_CHON_MIEN);
+    if (p.isIp) return true;
+    return !!p.domain && (p.isIcann === true || p.isPrivate === true);
+  } catch {
+    return false;
+  }
+}
+
 function chuaTuKhoa(vanBan, tuKhoa) {
   // Khớp theo ranh giới từ để "momo" không dính vào "momotaro".
   const mau = new RegExp(`(^|[^a-z0-9])${tuKhoa.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}([^a-z0-9]|$)`);

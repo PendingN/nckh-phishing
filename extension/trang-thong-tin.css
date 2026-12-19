@@ -1,0 +1,18 @@
+/* Kiểu chung cho các trang thông tin tĩnh của tiện ích: Chào mừng, Chính sách quyền riêng tư. */
+body { font-size: 15px; line-height: 1.6; }
+.khung { max-width: 720px; margin: 0 auto; padding: 36px 20px 56px; }
+.dau-trang { display: flex; align-items: center; gap: 14px; margin-bottom: 26px; }
+.logo { width: 70px; height: 70px; margin: -9px; flex: none; display: block; } /* icons/128.png có lề trong suốt 1/8 mỗi cạnh */
+h1 { margin: 0; font-size: 27px; letter-spacing: -.02em; line-height: 1.2; }
+.dau-trang p { margin: 2px 0 0; color: var(--phu); }
+.the { background: var(--mat); border-radius: 20px; box-shadow: var(--bong); padding: 20px 24px; margin-bottom: 14px; }
+.the h2 { margin: 0 0 6px; font-size: 17px; letter-spacing: -.01em; }
+.the p, .the li { color: var(--phu); }
+.the p { margin: 6px 0 0; }
+.the b { color: var(--muc); }
+.the ul, .the ol { margin: 8px 0 0; padding-left: 22px; }
+.the li + li { margin-top: 4px; }
+.cac-nut { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.chan-trang { text-align: center; margin-top: 26px; color: var(--mo); font-size: 12.5px; }
+.chan-trang a { color: var(--phu); }
+.the a { color: var(--lam); }

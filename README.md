@@ -1,6 +1,6 @@
 # NCKH Phishing: cảnh báo trang đăng nhập giả mạo
 
-[![Kiểm thử](https://github.com/PendingN/phishing-nckh/actions/workflows/test.yml/badge.svg)](https://github.com/PendingN/phishing-nckh/actions/workflows/test.yml)
+[![Kiểm thử](https://github.com/PendingN/nckh-phishing/actions/workflows/test.yml/badge.svg)](https://github.com/PendingN/nckh-phishing/actions/workflows/test.yml)
 
 Đề tài nghiên cứu khoa học sinh viên: tiện ích Chrome cảnh báo người dùng **trước khi nhập mật khẩu hoặc OTP vào trang đăng nhập giả mạo**, tập trung vào ngân hàng, ví điện tử, VNeID và dịch vụ công Việt Nam. Mọi phân tích chạy trên máy người dùng, không gửi dữ liệu duyệt web ra ngoài.
 
@@ -50,7 +50,7 @@ npm run server      # máy chủ tùy chọn, cổng 8787
 
 Kiểm thử trong Chrome thật cần `npm install` và Chrome for Testing, chép `extension/` sang một đường dẫn chỉ có ký tự ASCII rồi chạy `EXT=<đường dẫn> npm run test:e2e`.
 
-Phát hành: đẩy tag `vX.Y.Z`, GitHub Actions sẽ đóng gói thư mục `extension/` thành file zip trong mục Releases.
+Phát hành: `npm run kiem-tra-phat-hanh` rồi `npm run dong-goi` tạo `dist/nckh-phishing-v<phiên bản>.zip` để tải lên Chrome Web Store; đẩy tag `vX.Y.Z` thì GitHub Actions tạo Release kèm tệp zip đó. Kế hoạch đưa ra thị trường và thông tin điền cửa hàng: [`docs/phat-hanh/`](docs/phat-hanh/ke-hoach-ra-thi-truong.md).
 
 ## Tài liệu
 

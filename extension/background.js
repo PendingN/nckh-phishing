@@ -208,7 +208,11 @@ async function capNhatDanhSach() {
   }
 }
 
-chrome.runtime.onInstalled.addListener(() => { chrome.alarms.create("cap-nhat-ds", { periodInMinutes: 360 }); layDanhSachChan(); dongBoTinTuong().catch(console.warn); });
+chrome.runtime.onInstalled.addListener(({ reason }) => {
+  // Lần cài đầu tiên: mở trang Chào mừng giải thích tiện ích làm gì và cam kết dữ liệu ở lại trên máy.
+  if (reason === "install") chrome.tabs.create({ url: chrome.runtime.getURL("chao-mung.html") }).catch(() => {});
+  chrome.alarms.create("cap-nhat-ds", { periodInMinutes: 360 }); layDanhSachChan(); dongBoTinTuong().catch(console.warn);
+});
 // Trang Cài đặt bỏ một miền khỏi danh sách tin tưởng: đồng bộ lại luật miễn chặn.
 chrome.storage.onChanged.addListener((doi, vung) => { if (vung === "local" && doi.tinTuong) dongBoTinTuong().catch(console.warn); });
 chrome.runtime.onStartup.addListener(() => layDanhSachChan());

@@ -12,7 +12,7 @@ const KICH_BAN = [
   ["vpbank-neo.localhost", "otp-hien-muon", "NGUY HIỂM sau 3 giây", "Ô OTP hiện muộn: tiện ích vẫn bắt được nhờ MutationObserver."],
   ["cong-mb.localhost", "trong-iframe", "NGUY HIỂM", "Ô mật khẩu nằm trong iframe, trang chính tự nhận MB Bank."],
   ["airdrop-nhan-qua.localhost", "vi-crypto", "ĐÁNG NGỜ", "Mồi nhử ví crypto: kết nối ví và nhập seed phrase (nhóm D)."],
-  ["thu-gia-lap.localhost", "lien-ket", "NHÃN + CHẶN khi bấm", "Giả lập thư Gmail/Facebook có link bọc: rê chuột để thấy nhãn và đích thật, bấm vào link nguy hiểm sẽ bị chặn. Từ v0.10 trang còn hiện banner đáng ngờ ngay khi mở (giao diện Gmail trên miền lạ)."],
+  ["thu-gia-lap.localhost", "lien-ket", "NHÃN + CHẶN khi bấm", "Giả lập thư Gmail/Facebook có link bọc: rê chuột để thấy nhãn và đích thật, bấm vào link nguy hiểm sẽ bị chặn. Cuối trang: bôi đen địa chỉ trong tin nhắn để thấy nút kiểm tra (v0.12). Từ v0.10 trang còn hiện banner đáng ngờ ngay khi mở (giao diện Gmail trên miền lạ)."],
   ["blog.localhost", "dang-nhap-binh-thuong", "KHÔNG cảnh báo", "Trang đăng nhập bình thường, không thương hiệu, không dấu hiệu kit: dùng để kiểm tra không báo nhầm."]
 ];
 

@@ -62,5 +62,51 @@
     return m ? m[1].toLowerCase() : null;
   }
 
-  goc.NCKHLink = { giaiLienKet, diaChiTrongChu };
+  // ---- Kiểm tra khi bôi đen: tìm địa chỉ web / tên miền / email trong đoạn chữ người dùng chọn ----
+  // Đuôi tệp hay gặp trùng với tên miền quốc gia (README.md, cai-dat.sh): bỏ qua khi chữ không có http:// hay đường dẫn.
+  const DUOI_TEP = /\.(md|py|sh|pl|rs|so|ps|cs)$/i;
+  const HOST_CHU = /^(?:[a-z0-9\u00a1-\uffff](?:[a-z0-9\u00a1-\uffff_-]*[a-z0-9\u00a1-\uffff])?\.)+(?:[a-z\u00a1-\uffff][a-z0-9\u00a1-\uffff-]*[a-z0-9\u00a1-\uffff]|localhost)$|^\d{1,3}(?:\.\d{1,3}){3}$|^localhost$/i;
+
+  // Chuẩn hóa chữ đã chọn: bỏ ký tự vô hình, gỡ kiểu viết "vô hiệu hóa" (hxxp, [.]) và nối chỗ xuống dòng giữa địa chỉ.
+  function chuanHoaVungChon(chu) {
+    return String(chu || "").slice(0, 1000)
+      .replace(/[\u00ad\u200b-\u200d\u2060\ufeff]/g, "")
+      .replace(/\bhxxp(s?)/gi, "http$1")
+      .replace(/\s*(?:\[\.\]|\(\.\)|\{\.\}|\[dot\]|\(dot\))\s*/gi, ".")
+      .replace(/\[:\]/g, ":")
+      .replace(/([.\-/])[ \t]*\r?\n\s*/g, "$1")
+      .replace(/\s*\r?\n[ \t]*([.\-/])/g, "$1");
+  }
+
+  // Trả về tối đa 3 ứng viên { url, host, chu, kieu: "dia-chi"|"email" }. Chỉ kiểm tra hình thức; tên miền có thật
+  // hay không (đuôi có trong danh sách hậu tố công khai) do service worker quyết định bằng tldts.
+  function diaChiTrongVungChon(chu) {
+    const ra = [];
+    const daCo = new Set();
+    const manh = chuanHoaVungChon(chu).split(/[\s,;|<>"'“”‘’«»()\[\]{}]+/);
+    for (let t of manh) {
+      t = t.replace(/^[.:!?*…]+/, "").replace(/[.,:;!?*…]+$/, "");
+      if (t.length < 4 || t.length > 2000) continue;
+      let kieu = "dia-chi", hoTen = t;
+      const coGiaoThuc = /^https?:\/\//i.test(t);
+      const email = !coGiaoThuc && t.match(/^[^@\s/]+@([^@\s/:?#]+)$/);
+      if (email) { kieu = "email"; hoTen = email[1]; }
+      else if (!coGiaoThuc) {
+        if (/^[a-z][a-z0-9+.-]*:/i.test(t) && !/^[^:/]+:\d/.test(t)) continue; // mailto:, javascript:, C:\...
+        if (/^www\./i.test(t) === false && !/[/?#:]/.test(t) && DUOI_TEP.test(t)) continue;
+      }
+      const u = thu(coGiaoThuc ? hoTen : `http://${hoTen}`);
+      if (!u || !u.hostname || !HOST_CHU.test(u.hostname) && !HOST_CHU.test(hoTen.replace(/^https?:\/\//i, "").split(/[/?#:@]/)[0])) continue;
+      if (!u.hostname.includes(".") && u.hostname !== "localhost") continue;
+      const url = kieu === "email" ? `http://${u.hostname}/` : u.href;
+      const k = kieu === "email" ? `@${u.hostname}` : url;
+      if (daCo.has(k)) continue;
+      daCo.add(k);
+      ra.push({ url, host: u.hostname, chu: t.slice(0, 200), kieu });
+      if (ra.length >= 3) break;
+    }
+    return ra;
+  }
+
+  goc.NCKHLink = { giaiLienKet, diaChiTrongChu, diaChiTrongVungChon };
 })(typeof globalThis !== "undefined" ? globalThis : self);

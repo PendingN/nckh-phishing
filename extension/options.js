@@ -4,7 +4,8 @@ const $ = (id) => document.getElementById(id);
 const chuanHoa = (u) => u.trim().replace(/\/+$/, "");
 
 async function nap() {
-  const { maychu = {}, tinTuong = [] } = await chrome.storage.local.get(["maychu", "tinTuong"]);
+  const { maychu = {}, tinTuong = [], tatKiemTraChon = false } = await chrome.storage.local.get(["maychu", "tinTuong", "tatKiemTraChon"]);
+  $("kiem-tra-chon").checked = !tatKiemTraChon;
   $("bat").checked = !!maychu.bat;
   $("url").value = maychu.url ?? "";
   $("token").value = maychu.token ?? "";
@@ -23,6 +24,8 @@ async function nap() {
     ds.append(li);
   }
 }
+
+$("kiem-tra-chon").onchange = () => chrome.storage.local.set({ tatKiemTraChon: !$("kiem-tra-chon").checked });
 
 $("luu").onclick = async () => {
   const url = chuanHoa($("url").value);
